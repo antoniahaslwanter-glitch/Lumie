@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumie – Glow-up, Journal & Kreativ Space</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F8F4EE',
+            paper: '#FFFDF9',
+            blush: '#E8C5C5',
+            rose: '#D9A7A7',
+            roseDark: '#C48A8A',
+            taupe: '#4A3F3B',
+            muted: '#7A6B65',
+            line: '#E6DDD3',
+            softSand: '#F1EAE1',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'serif'],
+            sans: ['"DM Sans"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 30px -12px rgba(74, 63, 59, 0.08)',
+            card: '0 4px 20px -8px rgba(74, 63, 59, 0.06)',
+            vinyl: '0 18px 40px -12px rgba(74, 63, 59, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #F8F4EE;
+      color: #4A3F3B;
+      font-family: 'DM Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E6DDD3; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D9A7A7; }
+
+    /* Subtle Page Fade Transition */
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tab-panel.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Vinyl Spinning Animation */
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-grooves {
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #1c1816 0px,
+          #1c1816 2px,
+          #2a2422 3px,
+          #1f1a18 5px
+        );
+    }
+    .vinyl-sheen {
+      background: conic-gradient(
+        from 0deg,
+        rgba(255,255,255,0.0) 0deg,
+        rgba(255,255,255,0.12) 35deg,
+        rgba(255,255,255,0.0) 70deg,
+        rgba(255,255,255,0.0) 180deg,
+        rgba(255,255,255,0.10) 215deg,
+        rgba(255,255,255,0.0) 250deg
+      );
+    }
+    .vinyl-spin {
+      animation: spinVinyl 14s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    /* Tonearm animation */
+    .tonearm {
+      transform-origin: 85% 15%;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: rotate(-18deg);
+    }
+    .tonearm.playing {
+      transform: rotate(6deg);
+    }
+
+    /* Aesthetic Range Sliders */
+    input[type="range"].lumie-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #E6DDD3;
+      outline: none;
+    }
+    input[type="range"].lumie-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #D9A7A7;
+      border: 2px solid #FFFDF9;
+      box-shadow: 0 2px 6px rgba(74,63,59,0.2);
+      cursor: pointer;
+    }
+    input[type="range"].lumie-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #D9A7A7;
+      border: 2px solid #FFFDF9;
+      box-shadow: 0 2px 6px rgba(74,63,59,0.2);
+      cursor: pointer;
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Mobile safe area spacing */
+    .pb-nav-safe {
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-bar {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Hide scrollbar for pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-cream text-taupe min-h-screen flex flex-col lg:flex-row">
+
+  <!-- ======================= DESKTOP SIDEBAR ======================= -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-paper border-r border-line z-40 px-5 py-7 justify-between">
+    <div>
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 mb-9">
+        <div class="w-10 h-10 rounded-full bg-blush/50 border border-rose/40 flex items-center justify-center text-taupe">
+          <i data-lucide="sparkles" class="w-5 h-5 text-roseDark"></i>
+        </div>
+        <div>
+          <h1 class="font-serif text-3xl font-semibold tracking-wide leading-none text-taupe">Lumie</h1>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-muted mt-0.5">Lifestyle Space</p>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="space-y-1.5" id="desktop-nav">
+        <button data-tab="home" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all bg-softSand text-taupe">
+          <i data-lucide="home" class="w-4.5 h-4.5"></i>
+          <span>Home</span>
+        </button>
+        <button data-tab="journal" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-muted hover:bg-softSand/60 hover:text-taupe">
+          <i data-lucide="book-heart" class="w-4.5 h-4.5"></i>
+          <span>Journal & Glow-up</span>
+        </button>
+        <button data-tab="dailyflow" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-muted hover:bg-softSand/60 hover:text-taupe">
+          <i data-lucide="flame" class="w-4.5 h-4.5"></i>
+          <span>Daily Flow</span>
+        </button>
+        <button data-tab="studio" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-muted hover:bg-softSand/60 hover:text-taupe">
+          <i data-lucide="camera" class="w-4.5 h-4.5"></i>
+          <span>Foto-Studio</span>
+        </button>
+        <button data-tab="music" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-muted hover:bg-softSand/60 hover:text-taupe">
+          <i data-lucide="disc-3" class="w-4.5 h-4.5"></i>
+          <span>Musik & Faves</span>
+        </button>
+        <button data-tab="closet" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-muted hover:bg-softSand/60 hover:text-taupe">
+          <i data-lucide="shirt" class="w-4.5 h-4.5"></i>
+          <span>Closet</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Local Storage Info -->
+    <div class="bg-cream border border-line rounded-2xl p-4">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span class="w-2 h-2 rounded-full bg-rose"></span>
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Lokal gespeichert</span>
+      </div>
+      <p class="font-serif text-lg leading-snug text-taupe">Lumie Space</p>
+      <p class="text-xs text-muted mt-1 leading-relaxed">Alle Einträge, Ziele, Rezepte & Favoriten bleiben sicher in deinem Browser.</p>
+    </div>
+  </aside>
+
+  <!-- ======================= MOBILE HEADER ======================= -->
+  <header class="lg:hidden sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-line/80 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full bg-blush/50 border border-rose/40 flex items-center justify-center">
+        <i data-lucide="sparkles" class="w-4 h-4 text-roseDark"></i>
+      </div>
+      <span class="font-serif text-2xl font-semibold tracking-wide text-taupe leading-none">Lumie</span>
+    </div>
+    <span id="mobile-date-badge" class="text-[11px] font-medium text-muted bg-paper border border-line px-3 py-1 rounded-full"></span>
+  </header>
+
+  <!-- ======================= MAIN CONTENT ======================= -->
+  <main class="flex-1 lg:ml-64 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 pt-5 lg:pt-9 pb-nav-safe lg:pb-14">
+
+    <!-- ==================== STARTSEITE (DASHBOARD) ==================== -->
+    <section id="tab-home" class="tab-panel active space-y-6">
+      <!-- Greeting Hero -->
+      <div class="bg-paper border border-line rounded-3xl p-6 sm:p-8 shadow-soft relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-blush/25 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-softSand blur-xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p id="home-date" class="text-xs uppercase tracking-[0.2em] text-muted mb-2"></p>
+            <h2 class="font-serif text-3xl sm:text-5xl font-medium text-taupe leading-tight">
+              Willkommen bei Lumie<span class="text-roseDark italic">.</span>
+            </h2>
+            <p id="daily-quote" class="text-sm sm:text-base text-muted italic mt-3 max-w-xl leading-relaxed"></p>
+          </div>
+          <button onclick="openJournalSub('diary')" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-2 bg-taupe text-paper hover:bg-taupe/90 transition px-5 py-2.5 rounded-full text-sm font-medium shadow-sm">
+            <i data-lucide="pen-line" class="w-4 h-4"></i>
+            <span>Tagebuch schreiben</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Schnellübersicht: Routinen/Ziele & Wasserstand -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Widget: Routine & Ziele Progress -->
+        <div class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-blush/35 flex items-center justify-center text-roseDark">
+                  <i data-lucide="sun" class="w-4.5 h-4.5"></i>
+                </div>
+                <div>
+                  <h3 class="font-serif text-xl font-semibold leading-none">Routinen & Ziele</h3>
+                  <p class="text-xs text-muted mt-0.5" id="home-open-goals-text">0 offene Ziele</p>
+                </div>
+              </div>
+              <span id="home-routine-percent" class="text-sm font-semibold text-roseDark bg-blush/25 px-3 py-1 rounded-full">0%</span>
+            </div>
+
+            <div class="space-y-3 mt-4">
+              <div>
+                <div class="flex justify-between text-xs text-muted mb-1">
+                  <span>Morning Routine</span>
+                  <span id="home-morning-count">0/0</span>
+                </div>
+                <div class="w-full h-2 bg-softSand rounded-full overflow-hidden">
+                  <div id="home-morning-bar" class="h-full bg-rose rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-muted mb-1">
+                  <span>Night Routine</span>
+                  <span id="home-night-count">0/0</span>
+                </div>
+                <div class="w-full h-2 bg-softSand rounded-full overflow-hidden">
+                  <div id="home-night-bar" class="h-full bg-taupe/70 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="switchTab('journal')" class="mt-5 w-full py-2.5 rounded-2xl border border-line text-xs font-medium text-taupe hover:bg-softSand transition flex items-center justify-center gap-1.5">
+            <span>Journal & Glow-up öffnen</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Widget: Wasserstand & Schritte -->
+        <div class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-softSand flex items-center justify-center text-taupe">
+                  <i data-lucide="droplets" class="w-4.5 h-4.5 text-roseDark"></i>
+                </div>
+                <div>
+                  <h3 class="font-serif text-xl font-semibold leading-none">Wasserstand & Flow</h3>
+                  <p class="text-xs text-muted mt-0.5" id="home-steps-summary">0 Schritte heute</p>
+                </div>
+              </div>
+              <span id="home-water-pct" class="text-xs font-semibold bg-softSand text-taupe px-3 py-1 rounded-full">0%</span>
+            </div>
+
+            <div class="bg-cream/80 border border-line/70 rounded-2xl p-3.5 mt-3">
+              <div class="flex items-baseline justify-between">
+                <span id="home-water-value" class="font-serif text-3xl font-semibold text-taupe">0 ml</span>
+                <span id="home-water-goal" class="text-xs text-muted">Ziel: 2.000 ml</span>
+              </div>
+              <div class="w-full h-2 bg-softSand rounded-full overflow-hidden mt-2.5">
+                <div id="home-water-bar" class="h-full bg-roseDark rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <button onclick="addWater(250); updateHomeWidgets();" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-taupe transition">
+              +250 ml Wasser
+            </button>
+            <button onclick="switchTab('dailyflow')" class="py-2 rounded-2xl border border-line text-xs font-medium text-taupe hover:bg-softSand transition">
+              Daily Flow
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schnellzugriff auf alle Bereiche -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <button onclick="switchTab('journal')" class="group bg-paper border border-line rounded-3xl p-4 text-left shadow-card hover:border-rose/60 transition">
+          <div class="w-10 h-10 rounded-2xl bg-blush/30 flex items-center justify-center text-roseDark mb-3 group-hover:scale-105 transition">
+            <i data-lucide="book-heart" class="w-5 h-5"></i>
+          </div>
+          <p class="font-serif text-lg font-semibold text-taupe">Journal & Glow-up</p>
+          <p class="text-[11px] text-muted mt-0.5">Tagebuch, Pixels & Vision</p>
+        </button>
+
+        <button onclick="switchTab('dailyflow')" class="group bg-paper border border-line rounded-3xl p-4 text-left shadow-card hover:border-rose/60 transition">
+          <div class="w-10 h-10 rounded-2xl bg-softSand flex items-center justify-center text-taupe mb-3 group-hover:scale-105 transition">
+            <i data-lucide="flame" class="w-5 h-5"></i>
+          </div>
+          <p class="font-serif text-lg font-semibold text-taupe">Daily Flow</p>
+          <p class="text-[11px] text-muted mt-0.5">Schritte, Wasser & Drinks</p>
+        </button>
+
+        <button onclick="switchTab('studio')" class="group bg-paper border border-line rounded-3xl p-4 text-left shadow-card hover:border-rose/60 transition">
+          <div class="w-10 h-10 rounded-2xl bg-blush/25 flex items-center justify-center text-roseDark mb-3 group-hover:scale-105 transition">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+          </div>
+          <p class="font-serif text-lg font-semibold text-taupe">Foto-Studio</p>
+          <p class="text-[11px] text-muted mt-0.5">Filter & 9:16 Stories</p>
+        </button>
+
+        <button onclick="switchTab('music')" class="group bg-paper border border-line rounded-3xl p-4 text-left shadow-card hover:border-rose/60 transition">
+          <div class="w-10 h-10 rounded-2xl bg-softSand flex items-center justify-center text-taupe mb-3 group-hover:scale-105 transition">
+            <i data-lucide="disc-3" class="w-5 h-5"></i>
+          </div>
+          <p class="font-serif text-lg font-semibold text-taupe">Musik & Faves</p>
+          <p class="text-[11px] text-muted mt-0.5">Vinyl, Bücher & Filme</p>
+        </button>
+
+        <button onclick="switchTab('closet')" class="group bg-paper border border-line rounded-3xl p-4 text-left shadow-card hover:border-rose/60 transition col-span-2 sm:col-span-1">
+          <div class="w-10 h-10 rounded-2xl bg-blush/30 flex items-center justify-center text-roseDark mb-3 group-hover:scale-105 transition">
+            <i data-lucide="shirt" class="w-5 h-5"></i>
+          </div>
+          <p class="font-serif text-lg font-semibold text-taupe">Closet</p>
+          <p class="text-[11px] text-muted mt-0.5">Kleiderschrank & Wunschliste</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: JOURNAL & GLOW-UP ==================== -->
+    <section id="tab-journal" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-muted">Achtsamkeit & Glow-up</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium text-taupe">Journal & Glow-up</h2>
+        </div>
+
+        <!-- Sub-Tab Switcher -->
+        <div class="inline-flex flex-wrap bg-paper border border-line p-1 rounded-full self-start sm:self-auto">
+          <button data-jsub="routines" class="jsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper">Routinen & Ziele</button>
+          <button data-jsub="pixels" class="jsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe">Pixels-Grid</button>
+          <button data-jsub="vision" class="jsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe">Vision Board</button>
+          <button data-jsub="diary" class="jsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe">Tagebuch</button>
+        </div>
+      </div>
+
+      <!-- SUB: ROUTINES & GOALS -->
+      <div id="jsub-routines" class="jsub-panel space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Morning -->
+          <div class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-blush/35 flex items-center justify-center text-roseDark">
+                  <i data-lucide="sunrise" class="w-4.5 h-4.5"></i>
+                </div>
+                <div>
+                  <h3 class="font-serif text-2xl font-semibold leading-none">Morning Routine</h3>
+                  <p class="text-xs text-muted mt-0.5" id="morning-stats">0 von 0 erledigt</p>
+                </div>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-softSand rounded-full overflow-hidden mb-5">
+              <div id="morning-progress" class="h-full bg-rose rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <ul id="morning-list" class="space-y-2.5 mb-5"></ul>
+            <form onsubmit="addRoutineItem(event, 'morning')" class="flex gap-2">
+              <input id="morning-input" type="text" placeholder="Neuer Morning-Punkt..." class="flex-1 bg-cream border border-line rounded-full px-4 py-2 text-sm focus:outline-none focus:border-rose" />
+              <button type="submit" class="bg-taupe text-paper w-10 h-10 rounded-full flex items-center justify-center hover:bg-taupe/90 transition shrink-0" title="Hinzufügen">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+
+          <!-- Night -->
+          <div class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-softSand flex items-center justify-center text-taupe">
+                  <i data-lucide="moon-star" class="w-4.5 h-4.5"></i>
+                </div>
+                <div>
+                  <h3 class="font-serif text-2xl font-semibold leading-none">Night Routine</h3>
+                  <p class="text-xs text-muted mt-0.5" id="night-stats">0 von 0 erledigt</p>
+                </div>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-softSand rounded-full overflow-hidden mb-5">
+              <div id="night-progress" class="h-full bg-taupe/75 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <ul id="night-list" class="space-y-2.5 mb-5"></ul>
+            <form onsubmit="addRoutineItem(event, 'night')" class="flex gap-2">
+              <input id="night-input" type="text" placeholder="Neuer Night-Punkt..." class="flex-1 bg-cream border border-line rounded-full px-4 py-2 text-sm focus:outline-none focus:border-rose" />
+              <button type="submit" class="bg-taupe text-paper w-10 h-10 rounded-full flex items-center justify-center hover:bg-taupe/90 transition shrink-0" title="Hinzufügen">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- GOALS -->
+        <div class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-serif text-2xl font-semibold">Meine Glow-up Ziele</h3>
+              <p class="text-xs text-muted">Kleine Schritte, große Wirkung.</p>
+            </div>
+            <span id="goals-badge" class="text-xs bg-blush/30 text-roseDark font-medium px-3 py-1 rounded-full">0 offen</span>
+          </div>
+
+          <form onsubmit="addGoal(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="goal-input" type="text" placeholder="Welches Ziel möchtest du erreichen?" class="flex-1 bg-cream border border-line rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-rose" required />
+            <select id="goal-cat" class="bg-cream border border-line rounded-2xl px-4 py-2.5 text-sm text-taupe focus:outline-none focus:border-rose">
+              <option value="Self-Care">Self-Care</option>
+              <option value="Fitness">Fitness & Health</option>
+              <option value="Mindset">Mindset</option>
+              <option value="Schule/Job">Schule & Fokus</option>
+            </select>
+            <button type="submit" class="bg-taupe text-paper px-5 py-2.5 rounded-2xl text-sm font-medium hover:bg-taupe/90 transition shrink-0">Hinzufügen</button>
+          </form>
+
+          <ul id="goals-list" class="space-y-2.5"></ul>
+        </div>
+      </div>
+
+      <!-- SUB: PIXELS (HABIT / GOAL PIXEL GRID) -->
+      <div id="jsub-pixels" class="jsub-panel hidden bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif text-2xl font-semibold">Pixels-Grid</h3>
+            <p class="text-xs text-muted">Klicke jeden Tag an: Geschafft, Halb oder Nicht geschafft.</p>
+          </div>
+          <!-- Color Legend -->
+          <div class="flex flex-wrap items-center gap-3 text-xs bg-cream border border-line px-3.5 py-2 rounded-2xl">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-roseDark inline-block"></span>Geschafft</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-blush border border-rose/50 inline-block"></span>Halb</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-softSand border border-line inline-block"></span>Nicht geschafft</span>
+          </div>
+        </div>
+
+        <form onsubmit="addPixelHabit(event)" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="pixel-habit-input" type="text" placeholder="Neues Ziel / Habit für dein Pixel-Grid (z. B. Lesen, Workout)..." class="flex-1 bg-cream border border-line rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-rose" required />
+          <button type="submit" class="bg-taupe text-paper px-5 py-2.5 rounded-2xl text-sm font-medium hover:bg-taupe/90 transition shrink-0">Habit hinzufügen</button>
+        </form>
+
+        <div id="pixels-grid-container" class="space-y-4"></div>
+      </div>
+
+      <!-- SUB: VISION BOARD -->
+      <div id="jsub-vision" class="jsub-panel hidden space-y-5">
+        <form onsubmit="addVisionCard(event)" class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card space-y-3.5">
+          <div>
+            <h3 class="font-serif text-2xl font-semibold">Dein Vision Board</h3>
+            <p class="text-xs text-muted">Sammle Vibes, Wünsche, Reiseziele oder Inspo-Karten für dein Glow-up.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="vision-title" type="text" placeholder="Titel (z. B. Paris im Frühling, Pilates)" class="sm:col-span-2 bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <select id="vision-vibe" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+              <option value="It-Girl Aesthetic">It-Girl Aesthetic</option>
+              <option value="Travel & Dream">Travel & Dream</option>
+              <option value="Glow-up & Health">Glow-up & Health</option>
+              <option value="Cozy & Slow">Cozy & Slow</option>
+            </select>
+            <input id="vision-emoji" type="text" maxlength="4" placeholder="Emoji (z. B. ✨)" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" />
+          </div>
+          <input id="vision-note" type="text" placeholder="Kurze Notiz oder Affirmation dazu..." class="w-full bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" />
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="cursor-pointer inline-flex items-center gap-1.5 bg-cream border border-line hover:border-rose px-3.5 py-1.5 rounded-full text-xs text-taupe transition">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              <span id="vision-file-label">Inspo-Foto (optional)</span>
+              <input id="vision-img" type="file" accept="image/*" class="hidden" onchange="previewFileLabel(this, 'vision-file-label')" />
+            </label>
+            <button type="submit" class="bg-taupe text-paper px-5 py-2 rounded-full text-xs font-medium hover:bg-taupe/90 transition">Karte anpinnen</button>
+          </div>
+        </form>
+
+        <div id="vision-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- SUB: DIARY -->
+      <div id="jsub-diary" class="jsub-panel hidden space-y-5">
+        <form onsubmit="addDiaryEntry(event)" class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl font-semibold">Neuer Eintrag</h3>
+            <span class="text-xs text-muted">Privat im Browser</span>
+          </div>
+
+          <input id="diary-title" type="text" placeholder="Überschrift (z. B. Gedanken zum Sonntag)..." class="w-full bg-cream border border-line rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-rose" required />
+
+          <!-- Mood Tags -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-muted mr-1">Stimmung:</span>
+            <button type="button" onclick="selectMood('Happy')" data-mood="Happy" class="mood-btn px-3 py-1 rounded-full text-xs border border-rose bg-blush/40 text-taupe font-medium transition">Happy</button>
+            <button type="button" onclick="selectMood('Cozy')" data-mood="Cozy" class="mood-btn px-3 py-1 rounded-full text-xs border border-line bg-cream text-muted transition">Cozy</button>
+            <button type="button" onclick="selectMood('Productive')" data-mood="Productive" class="mood-btn px-3 py-1 rounded-full text-xs border border-line bg-cream text-muted transition">Productive</button>
+            <button type="button" onclick="selectMood('Calm')" data-mood="Calm" class="mood-btn px-3 py-1 rounded-full text-xs border border-line bg-cream text-muted transition">Calm</button>
+            <button type="button" onclick="selectMood('Reflective')" data-mood="Reflective" class="mood-btn px-3 py-1 rounded-full text-xs border border-line bg-cream text-muted transition">Reflective</button>
+          </div>
+
+          <textarea id="diary-text" rows="4" placeholder="Schreib einfach drauflos..." class="w-full bg-cream border border-line rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-rose resize-none" required></textarea>
+
+          <div class="flex justify-end">
+            <button type="submit" class="bg-taupe text-paper px-6 py-2.5 rounded-full text-sm font-medium hover:bg-taupe/90 transition inline-flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Eintrag speichern
+            </button>
+          </div>
+        </form>
+
+        <div id="diary-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY FLOW ==================== -->
+    <section id="tab-dailyflow" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-muted">Schritte · Wasser · Rezepte & Drinks</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium text-taupe">Daily Flow</h2>
+        </div>
+
+        <div class="inline-flex bg-paper border border-line p-1 rounded-full self-start sm:self-auto">
+          <button data-dfsub="tracker" class="dfsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper">Schritte & Wasser</button>
+          <button data-dfsub="recipes" class="dfsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe">Rezepte & Drinks</button>
+        </div>
+      </div>
+
+      <!-- SUB: STEPS & WATER -->
+      <div id="dfsub-tracker" class="dfsub-panel grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Step Counter Card -->
+        <div class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-blush/35 flex items-center justify-center text-roseDark">
+                <i data-lucide="footprints" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-semibold leading-none">Schrittezähler</h3>
+                <p class="text-xs text-muted mt-0.5">Tagesziel: <span id="steps-goal-label">8.000</span> Schritte</p>
+              </div>
+            </div>
+            <span id="steps-pct" class="text-xs font-semibold bg-blush/30 text-roseDark px-3 py-1 rounded-full">0%</span>
+          </div>
+
+          <div class="bg-cream/80 border border-line/70 rounded-2xl p-4 text-center">
+            <p id="steps-current-display" class="font-serif text-4xl font-semibold text-taupe">0</p>
+            <p class="text-xs text-muted mt-1">Schritte heute</p>
+            <div class="w-full h-2.5 bg-softSand rounded-full overflow-hidden mt-3">
+              <div id="steps-bar" class="h-full bg-rose rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="addSteps(-500)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-muted hover:text-taupe transition">-500</button>
+            <button onclick="addSteps(500)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-taupe transition">+500</button>
+            <button onclick="addSteps(1000)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-taupe transition">+1.000</button>
+            <button onclick="addSteps(2500)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-taupe transition">+2.500</button>
+          </div>
+
+          <form onsubmit="setStepsManual(event)" class="flex gap-2">
+            <input id="steps-manual-input" type="number" min="0" placeholder="Schritte direkt eintragen..." class="flex-1 bg-cream border border-line rounded-full px-4 py-2 text-sm focus:outline-none focus:border-rose" />
+            <button type="submit" class="bg-taupe text-paper px-4 py-2 rounded-full text-xs font-medium hover:bg-taupe/90 transition">Setzen</button>
+          </form>
+
+          <div class="flex items-center justify-between pt-2 border-t border-line/60 text-xs text-muted">
+            <div class="flex items-center gap-2">
+              <span>Ziel:</span>
+              <input id="steps-goal-input" type="number" min="1000" step="500" class="w-24 bg-cream border border-line rounded-xl px-2.5 py-1 text-xs text-taupe" onchange="updateStepsGoal(this.value)" />
+            </div>
+            <button onclick="resetSteps()" class="hover:text-roseDark transition">Zurücksetzen</button>
+          </div>
+        </div>
+
+        <!-- Water Tracker Card -->
+        <div class="bg-paper border border-line rounded-3xl p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-softSand flex items-center justify-center text-taupe">
+                <i data-lucide="droplets" class="w-5 h-5 text-roseDark"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-semibold leading-none">Wasser-Tracker</h3>
+                <p class="text-xs text-muted mt-0.5">Ziel: <span id="water-goal-label">2.000</span> ml heute</p>
+              </div>
+            </div>
+            <span id="water-pct" class="text-xs font-semibold bg-softSand text-taupe px-3 py-1 rounded-full">0%</span>
+          </div>
+
+          <div class="bg-cream/80 border border-line/70 rounded-2xl p-4 text-center">
+            <p id="water-current-display" class="font-serif text-4xl font-semibold text-taupe">0 ml</p>
+            <p class="text-xs text-muted mt-1">Heute getrunken</p>
+            <div class="w-full h-2.5 bg-softSand rounded-full overflow-hidden mt-3">
+              <div id="water-bar" class="h-full bg-roseDark rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="addWater(-200)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-muted hover:text-taupe transition">-200 ml</button>
+            <button onclick="addWater(200)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-taupe transition">+200 ml</button>
+            <button onclick="addWater(250)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-taupe transition">+250 ml</button>
+            <button onclick="addWater(500)" class="py-2 rounded-2xl bg-cream border border-line hover:border-rose text-xs font-medium text-taupe transition">+500 ml</button>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-line/60 text-xs text-muted">
+            <div class="flex items-center gap-2">
+              <span>Tagesziel (ml):</span>
+              <input id="water-goal-input" type="number" min="500" step="250" class="w-24 bg-cream border border-line rounded-xl px-2.5 py-1 text-xs text-taupe" onchange="updateWaterGoal(this.value)" />
+            </div>
+            <button onclick="resetWater()" class="hover:text-roseDark transition">Zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB: RECIPES & DRINKS -->
+      <div id="dfsub-recipes" class="dfsub-panel hidden space-y-5">
+        <form onsubmit="addRecipe(event)" class="bg-paper border border-line rounded-3xl p-5 shadow-card space-y-3">
+          <h3 class="font-serif text-xl font-semibold">Rezept oder Drink hinzufügen</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="recipe-title" type="text" placeholder="Name (z. B. Berry Yogurt Bowl, Eiskaffee)" class="sm:col-span-2 bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <select id="recipe-cat" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+              <option value="Frühstück">Frühstück</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Drinks">Drinks</option>
+              <option value="Abendessen">Abendessen</option>
+            </select>
+          </div>
+          <textarea id="recipe-ingredients" rows="2" placeholder="Zutaten (eine pro Zeile)..." class="w-full bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose resize-none" required></textarea>
+          <textarea id="recipe-steps" rows="2" placeholder="Zubereitung..." class="w-full bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose resize-none" required></textarea>
+          <div class="flex items-center justify-between gap-3">
+            <label class="cursor-pointer inline-flex items-center gap-1.5 bg-cream border border-line hover:border-rose px-3.5 py-1.5 rounded-full text-xs text-taupe transition">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              <span id="recipe-file-label">Foto (optional)</span>
+              <input id="recipe-img" type="file" accept="image/*" class="hidden" onchange="previewFileLabel(this, 'recipe-file-label')" />
+            </label>
+            <button type="submit" class="bg-taupe text-paper px-5 py-2 rounded-full text-xs font-medium hover:bg-taupe/90 transition">Speichern</button>
+          </div>
+        </form>
+
+        <!-- Recipe Category Filter -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="recipe-filters">
+          <button onclick="filterRecipes('Alle')" data-rf="Alle" class="rf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition">Alle</button>
+          <button onclick="filterRecipes('Frühstück')" data-rf="Frühstück" class="rf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Frühstück</button>
+          <button onclick="filterRecipes('Snacks')" data-rf="Snacks" class="rf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Snacks</button>
+          <button onclick="filterRecipes('Drinks')" data-rf="Drinks" class="rf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Drinks</button>
+          <button onclick="filterRecipes('Abendessen')" data-rf="Abendessen" class="rf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Abendessen</button>
+        </div>
+
+        <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FOTO-STUDIO ==================== -->
+    <section id="tab-studio" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-muted">Bearbeiten & Herunterladen</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium text-taupe">Foto-Studio</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-2 bg-paper border border-line hover:border-rose px-4 py-2 rounded-full text-xs font-medium text-taupe transition shadow-sm">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Foto hochladen</span>
+            <input id="studio-upload" type="file" accept="image/*" class="hidden" onchange="handleStudioUpload(event)" />
+          </label>
+          <button onclick="downloadStudioImage()" class="inline-flex items-center gap-2 bg-taupe hover:bg-taupe/90 text-paper px-5 py-2 rounded-full text-xs font-medium transition shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Als PNG laden</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Canvas Preview -->
+        <div class="lg:col-span-7 bg-paper border border-line rounded-3xl p-4 sm:p-6 shadow-card flex flex-col items-center justify-center min-h-[380px]">
+          <div class="w-full flex items-center justify-between mb-3">
+            <div class="inline-flex bg-cream border border-line p-1 rounded-full">
+              <button onclick="setStudioMode('photo')" id="mode-photo-btn" class="px-3.5 py-1 rounded-full text-xs font-medium bg-taupe text-paper transition">Foto</button>
+              <button onclick="setStudioMode('story')" id="mode-story-btn" class="px-3.5 py-1 rounded-full text-xs font-medium text-muted hover:text-taupe transition">Story 9:16</button>
+            </div>
+            <button onclick="resetStudioControls()" class="text-xs text-muted hover:text-taupe flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Zurücksetzen
+            </button>
+          </div>
+
+          <div class="w-full flex justify-center items-center bg-softSand/60 rounded-2xl p-3 sm:p-5 overflow-hidden">
+            <canvas id="studio-canvas" class="max-w-full max-h-[520px] rounded-xl shadow-md h-auto"></canvas>
+          </div>
+          <p class="text-[11px] text-muted mt-3">Im Story-Modus wird dein Bild direkt im 9:16-Format mit Rahmen und Text exportiert.</p>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="lg:col-span-5 bg-paper border border-line rounded-3xl p-5 shadow-card space-y-5">
+          <!-- Presets -->
+          <div>
+            <h3 class="text-xs uppercase tracking-[0.15em] text-muted font-medium mb-2.5">Filter-Presets</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="applyPreset('original')" class="preset-btn px-2 py-2 rounded-xl border border-line bg-cream text-xs font-medium text-taupe hover:border-rose transition">Original</button>
+              <button onclick="applyPreset('vintage')" class="preset-btn px-2 py-2 rounded-xl border border-line bg-cream text-xs font-medium text-taupe hover:border-rose transition">Vintage Warm</button>
+              <button onclick="applyPreset('polaroid')" class="preset-btn px-2 py-2 rounded-xl border border-line bg-cream text-xs font-medium text-taupe hover:border-rose transition">Polaroid</button>
+              <button onclick="applyPreset('softfilm')" class="preset-btn px-2 py-2 rounded-xl border border-line bg-cream text-xs font-medium text-taupe hover:border-rose transition">Soft Film</button>
+              <button onclick="applyPreset('bw')" class="preset-btn px-2 py-2 rounded-xl border border-line bg-cream text-xs font-medium text-taupe hover:border-rose transition">Schwarz-Weiß</button>
+              <button onclick="applyPreset('retro')" class="preset-btn px-2 py-2 rounded-xl border border-line bg-cream text-xs font-medium text-taupe hover:border-rose transition">Retro Fade</button>
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-3 border-t border-line pt-4">
+            <h3 class="text-xs uppercase tracking-[0.15em] text-muted font-medium">Feinabstimmung</h3>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Helligkeit</span><span id="val-brightness" class="text-muted">100%</span></div>
+              <input id="sl-brightness" type="range" min="50" max="150" value="100" class="lumie-slider" oninput="renderStudio()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Kontrast</span><span id="val-contrast" class="text-muted">100%</span></div>
+              <input id="sl-contrast" type="range" min="50" max="150" value="100" class="lumie-slider" oninput="renderStudio()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Sättigung</span><span id="val-saturate" class="text-muted">100%</span></div>
+              <input id="sl-saturate" type="range" min="0" max="180" value="100" class="lumie-slider" oninput="renderStudio()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Wärme / Sepia</span><span id="val-sepia" class="text-muted">0%</span></div>
+              <input id="sl-sepia" type="range" min="0" max="100" value="0" class="lumie-slider" oninput="renderStudio()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Körnung (Grain)</span><span id="val-grain" class="text-muted">0%</span></div>
+              <input id="sl-grain" type="range" min="0" max="60" value="0" class="lumie-slider" oninput="renderStudio()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>Vintage-Fade / Vignette</span><span id="val-fade" class="text-muted">0%</span></div>
+              <input id="sl-fade" type="range" min="0" max="80" value="0" class="lumie-slider" oninput="renderStudio()" />
+            </div>
+          </div>
+
+          <!-- Frame & Story Controls -->
+          <div class="space-y-3 border-t border-line pt-4">
+            <h3 class="text-xs uppercase tracking-[0.15em] text-muted font-medium">Rahmen & Story 9:16</h3>
+            <div>
+              <label class="text-xs text-muted block mb-1">Rahmen-Stil</label>
+              <select id="story-frame" onchange="renderStudio()" class="w-full bg-cream border border-line rounded-xl px-3 py-2 text-xs focus:outline-none">
+                <option value="polaroid">Polaroid-Rahmen</option>
+                <option value="retro">Retro-Rand</option>
+                <option value="none">Kein Rahmen</option>
+              </select>
+            </div>
+
+            <div id="story-options" class="hidden space-y-3">
+              <div>
+                <label class="text-xs text-muted block mb-1.5">Story-Hintergrund</label>
+                <div class="flex gap-2">
+                  <button type="button" onclick="setStoryBg('#F8F4EE')" class="w-8 h-8 rounded-full border border-line shadow-sm" style="background:#F8F4EE" title="Warmes Beige"></button>
+                  <button type="button" onclick="setStoryBg('#F1DCDC')" class="w-8 h-8 rounded-full border border-line shadow-sm" style="background:#F1DCDC" title="Soft Blush"></button>
+                  <button type="button" onclick="setStoryBg('#E6DDD3')" class="w-8 h-8 rounded-full border border-line shadow-sm" style="background:#E6DDD3" title="Sand"></button>
+                  <button type="button" onclick="setStoryBg('#4A3F3B')" class="w-8 h-8 rounded-full border border-line shadow-sm" style="background:#4A3F3B" title="Espresso"></button>
+                </div>
+              </div>
+              <div>
+                <label class="text-xs text-muted block mb-1">Story-Text</label>
+                <input id="story-text" type="text" placeholder="z. B. today's vibe" value="today's vibe" oninput="renderStudio()" class="w-full bg-cream border border-line rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="story-font" onchange="renderStudio()" class="bg-cream border border-line rounded-xl px-3 py-2 text-xs focus:outline-none">
+                  <option value="serif">Serif (Ästhetisch)</option>
+                  <option value="sans">Sans (Modern)</option>
+                  <option value="italic">Kursiv (Journal)</option>
+                </select>
+                <select id="story-text-pos" onchange="renderStudio()" class="bg-cream border border-line rounded-xl px-3 py-2 text-xs focus:outline-none">
+                  <option value="bottom">Text unten</option>
+                  <option value="top">Text oben</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MUSIK & FAVES ==================== -->
+    <section id="tab-music" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-muted">Spotify · Amazon Music · YouTube · Bücher · Film & Serie</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium text-taupe">Musik & Faves</h2>
+        </div>
+
+        <div class="inline-flex bg-paper border border-line p-1 rounded-full self-start sm:self-auto">
+          <button data-msub="vinyl" class="msub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper">Schallplatte</button>
+          <button data-msub="books" class="msub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe">Bücher</button>
+          <button data-msub="movies" class="msub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe">Filme & Serien</button>
+        </div>
+      </div>
+
+      <!-- SUB: VINYL -->
+      <div id="msub-vinyl" class="msub-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Vinyl Player Card -->
+        <div class="lg:col-span-6 bg-paper border border-line rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col items-center text-center relative overflow-hidden">
+          <div class="w-full flex items-center justify-between mb-4">
+            <span class="text-[11px] uppercase tracking-[0.18em] text-muted">Now Playing</span>
+            <span id="vinyl-status-pill" class="text-[11px] font-medium bg-softSand text-muted px-3 py-1 rounded-full">Pausiert</span>
+          </div>
+
+          <!-- Vinyl + Tonearm Assembly -->
+          <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-2">
+            <!-- Rotating Vinyl Record -->
+            <div id="main-vinyl" class="w-60 h-60 sm:w-64 sm:h-64 rounded-full vinyl-grooves shadow-vinyl relative flex items-center justify-center vinyl-spin vinyl-paused">
+              <div class="absolute inset-0 rounded-full vinyl-sheen"></div>
+              <div class="w-24 h-24 rounded-full bg-blush border-4 border-paper/80 flex flex-col items-center justify-center p-2 shadow-inner">
+                <p id="vinyl-label-title" class="font-serif text-xs font-bold text-taupe leading-tight line-clamp-2">Sunday Morning</p>
+                <div class="w-3.5 h-3.5 rounded-full bg-cream border border-taupe/30 my-1.5"></div>
+                <p id="vinyl-label-platform" class="text-[9px] font-semibold uppercase tracking-wider text-taupe/80 truncate max-w-full">Spotify</p>
+              </div>
+            </div>
+
+            <!-- Decorative Tonearm -->
+            <svg id="tonearm" class="tonearm absolute -top-2 right-0 w-24 h-40 pointer-events-none drop-shadow-md" viewBox="0 0 100 180">
+              <circle cx="82" cy="24" r="14" fill="#D9CBBF" stroke="#7A6B65" stroke-width="2" />
+              <circle cx="82" cy="24" r="5" fill="#4A3F3B" />
+              <path d="M82 24 L68 125 L54 148" fill="none" stroke="#8C7B73" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="44" y="142" width="16" height="22" rx="3" fill="#4A3F3B" transform="rotate(28 52 153)" />
+            </svg>
+          </div>
+
+          <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
+            <span id="player-platform-badge" class="text-[10px] font-semibold uppercase tracking-wider bg-blush/35 text-roseDark px-2.5 py-0.5 rounded-full">Spotify</span>
+          </div>
+          <h3 id="player-title" class="font-serif text-2xl sm:text-3xl font-semibold text-taupe mt-1.5">Sunday Morning</h3>
+          <p id="player-note" class="text-xs sm:text-sm text-muted mt-1 max-w-sm">Warmer Acoustic-Sound für entspannte Tage.</p>
+
+          <!-- Controls -->
+          <div class="flex items-center gap-3 mt-5">
+            <button onclick="prevSong()" class="w-10 h-10 rounded-full border border-line bg-cream hover:bg-softSand flex items-center justify-center text-taupe transition" title="Vorheriger Song">
+              <i data-lucide="skip-back" class="w-4 h-4"></i>
+            </button>
+            <button onclick="togglePlay()" id="play-toggle-btn" class="w-13 h-13 p-3.5 rounded-full bg-taupe hover:bg-taupe/90 text-paper flex items-center justify-center shadow-md transition" title="Vorschau starten/pausieren">
+              <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+            </button>
+            <button onclick="nextSong()" class="w-10 h-10 rounded-full border border-line bg-cream hover:bg-softSand flex items-center justify-center text-taupe transition" title="Nächster Song">
+              <i data-lucide="skip-forward" class="w-4 h-4"></i>
+            </button>
+            <a id="player-external-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 bg-blush/40 hover:bg-blush/60 border border-rose/50 text-taupe px-3.5 py-2 rounded-full text-xs font-medium transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Link öffnen</span>
+            </a>
+          </div>
+
+          <!-- Embedded Player for YouTube / Spotify where supported -->
+          <div id="embed-player-wrapper" class="hidden w-full mt-5 rounded-2xl overflow-hidden border border-line bg-cream">
+            <iframe id="embed-player-iframe" class="w-full h-44" src="" title="Music Embed Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <p id="player-hint" class="text-[11px] text-muted mt-4">Füge rechts einen Link von Spotify, Amazon Music oder YouTube hinzu.</p>
+        </div>
+
+        <!-- Playlist & Add Form -->
+        <div class="lg:col-span-6 space-y-5">
+          <form onsubmit="addSong(event)" class="bg-paper border border-line rounded-3xl p-5 shadow-card space-y-3">
+            <h3 class="font-serif text-xl font-semibold">Song oder Link hinzufügen</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="song-title-input" type="text" placeholder="Song-Titel / Interpret*in" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+              <select id="song-platform-input" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+                <option value="auto">Plattform automatisch erkennen</option>
+                <option value="Spotify">Spotify</option>
+                <option value="Amazon Music">Amazon Music</option>
+                <option value="YouTube">YouTube</option>
+              </select>
+            </div>
+            <input id="song-url-input" type="url" placeholder="Link (Spotify, Amazon Music oder YouTube)" class="w-full bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <input id="song-note-input" type="text" placeholder="Kurze Notiz / Vibe (optional)" class="w-full bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" />
+            <button type="submit" class="w-full bg-taupe text-paper py-2.5 rounded-full text-sm font-medium hover:bg-taupe/90 transition inline-flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i> Auf die Schallplatte legen
+            </button>
+          </form>
+
+          <div class="bg-paper border border-line rounded-3xl p-5 shadow-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif text-xl font-semibold">Deine Playlist</h3>
+              <span id="playlist-count" class="text-xs text-muted">0 Songs</span>
+            </div>
+            <ul id="playlist-list" class="space-y-2"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB: BOOKS -->
+      <div id="msub-books" class="msub-panel hidden space-y-5">
+        <form onsubmit="addBookFave(event)" class="bg-paper border border-line rounded-3xl p-5 shadow-card space-y-3">
+          <h3 class="font-serif text-xl font-semibold">Buch-Favorit anlegen</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="book-title" type="text" placeholder="Buchtitel" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <input id="book-author" type="text" placeholder="Autor*in" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <select id="book-rating" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+              <option value="5/5">5 / 5 ★</option>
+              <option value="4/5">4 / 5 ★</option>
+              <option value="3/5">3 / 5 ★</option>
+            </select>
+          </div>
+          <textarea id="book-note" rows="2" placeholder="Kommentar / Empfehlung..." class="w-full bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose resize-none" required></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="bg-taupe text-paper px-5 py-2 rounded-full text-xs font-medium hover:bg-taupe/90 transition">Buch speichern</button>
+          </div>
+        </form>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="filterBooks('Alle')" data-bf="Alle" class="bf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition">Alle</button>
+          <button onclick="filterBooks('5/5')" data-bf="5/5" class="bf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">5 / 5 ★</button>
+          <button onclick="filterBooks('4/5')" data-bf="4/5" class="bf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">4 / 5 ★</button>
+        </div>
+
+        <div id="books-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- SUB: MOVIES & SHOWS -->
+      <div id="msub-movies" class="msub-panel hidden space-y-5">
+        <form onsubmit="addMovieFave(event)" class="bg-paper border border-line rounded-3xl p-5 shadow-card space-y-3">
+          <h3 class="font-serif text-xl font-semibold">Film- oder Serien-Favorit anlegen</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="movie-title" type="text" placeholder="Titel (Film oder Serie)" class="sm:col-span-2 bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <select id="movie-type" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+              <option value="Serie">Serie</option>
+              <option value="Film">Film</option>
+            </select>
+            <select id="movie-rating" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+              <option value="5/5">5 / 5 ★</option>
+              <option value="4/5">4 / 5 ★</option>
+              <option value="3/5">3 / 5 ★</option>
+            </select>
+          </div>
+          <textarea id="movie-note" rows="2" placeholder="Kommentar / Stimmung dazu..." class="w-full bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose resize-none" required></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="bg-taupe text-paper px-5 py-2 rounded-full text-xs font-medium hover:bg-taupe/90 transition">Favorit speichern</button>
+          </div>
+        </form>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="filterMovies('Alle')" data-mf="Alle" class="mf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition">Alle</button>
+          <button onclick="filterMovies('Serie')" data-mf="Serie" class="mf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Serien</button>
+          <button onclick="filterMovies('Film')" data-mf="Film" class="mf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Filme</button>
+        </div>
+
+        <div id="movies-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CLOSET ==================== -->
+    <section id="tab-closet" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-muted">Outfits & Wunschliste</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium text-taupe">Closet</h2>
+        </div>
+
+        <div class="inline-flex bg-paper border border-line p-1 rounded-full self-start sm:self-auto">
+          <button data-csub="wardrobe" class="csub-btn px-4 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper">Kleiderschrank</button>
+          <button data-csub="wishlist" class="csub-btn px-4 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe">Wunschliste</button>
+        </div>
+      </div>
+
+      <!-- SUB: WARDROBE -->
+      <div id="csub-wardrobe" class="csub-panel space-y-5">
+        <form onsubmit="addWardrobeItem(event)" class="bg-paper border border-line rounded-3xl p-5 shadow-card space-y-3">
+          <h3 class="font-serif text-xl font-semibold">Teil zum Kleiderschrank hinzufügen</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="wardrobe-name" type="text" placeholder="z. B. Beiger Trenchcoat" class="sm:col-span-2 bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <select id="wardrobe-cat" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+              <option value="Oberteile">Oberteile</option>
+              <option value="Hosen & Röcke">Hosen & Röcke</option>
+              <option value="Kleider">Kleider</option>
+              <option value="Schuhe">Schuhe</option>
+              <option value="Accessoires">Accessoires</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 bg-cream border border-line hover:border-rose px-3.5 py-1.5 rounded-full text-xs text-taupe transition">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                <span id="wardrobe-file-label">Bild (optional)</span>
+                <input id="wardrobe-img" type="file" accept="image/*" class="hidden" onchange="previewFileLabel(this, 'wardrobe-file-label')" />
+              </label>
+              <div class="flex items-center gap-1.5 text-xs text-muted">
+                <span>Farbe:</span>
+                <input id="wardrobe-color" type="color" value="#E6DDD3" class="w-7 h-7 rounded-full border border-line cursor-pointer bg-transparent" />
+              </div>
+            </div>
+            <button type="submit" class="bg-taupe text-paper px-5 py-2 rounded-full text-xs font-medium hover:bg-taupe/90 transition">Speichern</button>
+          </div>
+        </form>
+
+        <!-- Category filter -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="wardrobe-filters">
+          <button onclick="filterWardrobe('Alle')" data-wf="Alle" class="wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition">Alle</button>
+          <button onclick="filterWardrobe('Oberteile')" data-wf="Oberteile" class="wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Oberteile</button>
+          <button onclick="filterWardrobe('Hosen & Röcke')" data-wf="Hosen & Röcke" class="wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Hosen & Röcke</button>
+          <button onclick="filterWardrobe('Kleider')" data-wf="Kleider" class="wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Kleider</button>
+          <button onclick="filterWardrobe('Schuhe')" data-wf="Schuhe" class="wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Schuhe</button>
+          <button onclick="filterWardrobe('Accessoires')" data-wf="Accessoires" class="wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition">Accessoires</button>
+        </div>
+
+        <div id="wardrobe-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+      </div>
+
+      <!-- SUB: WISHLIST -->
+      <div id="csub-wishlist" class="csub-panel hidden space-y-5">
+        <form onsubmit="addWishlistItem(event)" class="bg-paper border border-line rounded-3xl p-5 shadow-card space-y-3">
+          <h3 class="font-serif text-xl font-semibold">Neuer Wunsch</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="wish-name" type="text" placeholder="Was wünschst du dir?" class="sm:col-span-2 bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" required />
+            <input id="wish-price" type="text" placeholder="Preis-Notiz (z. B. 45 €)" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="wish-cat" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose">
+              <option value="Oberteile">Oberteile</option>
+              <option value="Hosen & Röcke">Hosen & Röcke</option>
+              <option value="Kleider">Kleider</option>
+              <option value="Schuhe">Schuhe</option>
+              <option value="Accessoires">Accessoires</option>
+              <option value="Beauty">Beauty / Self-Care</option>
+            </select>
+            <input id="wish-url" type="url" placeholder="Shop-Link (optional, https://...)" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" />
+            <input id="wish-note" type="text" placeholder="Notiz (optional)" class="bg-cream border border-line rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="bg-taupe text-paper px-5 py-2 rounded-full text-xs font-medium hover:bg-taupe/90 transition">Zur Wunschliste</button>
+          </div>
+        </form>
+
+        <div id="wishlist-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================= MOBILE BOTTOM NAV ======================= -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-paper/95 backdrop-blur-md border-t border-line z-40 bottom-nav-bar">
+    <div class="grid grid-cols-6 h-16 max-w-xl mx-auto px-0.5">
+      <button data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-roseDark transition">
+        <i data-lucide="home" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-medium">Home</span>
+      </button>
+      <button data-tab="journal" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <i data-lucide="book-heart" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-medium">Journal</span>
+      </button>
+      <button data-tab="dailyflow" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <i data-lucide="flame" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-medium">Flow</span>
+      </button>
+      <button data-tab="studio" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <i data-lucide="camera" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-medium">Studio</span>
+      </button>
+      <button data-tab="music" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <i data-lucide="disc-3" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-medium">Faves</span>
+      </button>
+      <button data-tab="closet" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <i data-lucide="shirt" class="w-4.5 h-4.5"></i>
+        <span class="text-[9px] font-medium">Closet</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================= RECIPE MODAL ======================= -->
+  <div id="recipe-modal" class="hidden fixed inset-0 z-50 bg-taupe/40 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeRecipeModal()">
+    <div class="bg-paper border border-line rounded-3xl max-w-md w-full max-h-[85vh] overflow-y-auto p-6 shadow-soft" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span id="modal-recipe-cat" class="text-[10px] uppercase tracking-wider bg-blush/35 text-roseDark font-semibold px-2.5 py-0.5 rounded-full"></span>
+          <h3 id="modal-recipe-title" class="font-serif text-3xl font-semibold text-taupe mt-2 leading-tight"></h3>
+        </div>
+        <button onclick="closeRecipeModal()" class="w-8 h-8 rounded-full bg-cream border border-line flex items-center justify-center text-muted hover:text-taupe">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-recipe-img-wrap" class="hidden mb-4 rounded-2xl overflow-hidden border border-line">
+        <img id="modal-recipe-img" src="" alt="" class="w-full h-48 object-cover" />
+      </div>
+      <div class="space-y-4">
+        <div>
+          <h4 class="text-xs uppercase tracking-wider text-muted font-semibold mb-1.5">Zutaten</h4>
+          <ul id="modal-recipe-ingredients" class="text-sm text-taupe space-y-1 list-disc list-inside bg-cream/70 rounded-2xl p-3.5 border border-line/60"></ul>
+        </div>
+        <div>
+          <h4 class="text-xs uppercase tracking-wider text-muted font-semibold mb-1.5">Zubereitung</h4>
+          <p id="modal-recipe-steps" class="text-sm text-taupe leading-relaxed whitespace-pre-line"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= TOAST ======================= -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-8 left-1/2 z-50 bg-taupe text-paper text-xs font-medium px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blush"></i>
+    <span id="toast-msg">Gespeichert</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const QUOTES = [
+      '„Du musst heute nicht perfekt sein – nur ein kleines Stück liebevoller zu dir selbst.“',
+      '„Kleine Routinen am Morgen formen große Veränderungen.“',
+      '„Romantisiere die kleinen Momente: dein Kaffee, die Musik, das Licht.“',
+      '„Glow-up beginnt immer von innen – mit Ruhe, Klarheit und Freude.“',
+      '„Atme tief durch. Du bist genau da, wo du sein sollst.“'
+    ];
+
+    const DEFAULT_STATE = {
+      routines: {
+        morning: [
+          { id: 1, text: 'Ein großes Glas Wasser trinken', done: true },
+          { id: 2, text: 'Morning Skincare & SPF', done: false },
+          { id: 3, text: '5 Minuten dehnen oder Yoga', done: false },
+          { id: 4, text: 'Bett machen & Zimmer lüften', done: false }
+        ],
+        night: [
+          { id: 5, text: 'Abschminken & Night Skincare', done: false },
+          { id: 6, text: '10 Seiten in einem Buch lesen', done: false },
+          { id: 7, text: '3 Dinge aufschreiben, für die ich dankbar bin', done: false },
+          { id: 8, text: 'Handy 30 Min. vor dem Schlafen weglegen', done: false }
+        ]
+      },
+      goals: [
+        { id: 1, text: 'Jeden Tag mindestens 1,5 L Wasser trinken', category: 'Self-Care', done: false },
+        { id: 2, text: '2x pro Woche eine lange Abend-Routine genießen', category: 'Mindset', done: false }
+      ],
+      pixelHabits: [
+        {
+          id: 1,
+          name: 'Skincare & SPF',
+          days: Array.from({ length: 14 }, (_, i) => (i === 0 ? 1 : i < 4 ? 2 : 0))
+        },
+        {
+          id: 2,
+          name: '15 Min. Lesen / Journaling',
+          days: Array.from({ length: 14 }, (_, i) => (i === 1 ? 1 : i === 2 ? 2 : 0))
+        }
+      ],
+      visionCards: [
+        {
+          id: 1,
+          title: 'Slow Sunday & Bücher',
+          vibe: 'Cozy & Slow',
+          emoji: '☕',
+          note: 'Zeit für mich nehmen ohne Stress und mit warmer Musik.',
+          img: ''
+        },
+        {
+          id: 2,
+          title: 'Beige & Rose Capsule Wardrobe',
+          vibe: 'It-Girl Aesthetic',
+          emoji: '✨',
+          note: 'Zeitlose Lieblingsteile, in denen ich mich sofort wohlfühle.',
+          img: ''
+        }
+      ],
+      dailyFlow: {
+        steps: 3250,
+        stepsGoal: 8000,
+        waterMl: 750,
+        waterGoal: 2000
+      },
+      books: [
+        {
+          id: 1,
+          title: 'Das Café am Rande der Welt',
+          author: 'John Strelecky',
+          rating: '5/5',
+          note: 'Super entspannt zu lesen und bringt einen kurz zum Nachdenken über das, was wirklich zählt.'
+        }
+      ],
+      movies: [
+        {
+          id: 1,
+          title: 'Gilmore Girls',
+          type: 'Serie',
+          rating: '5/5',
+          note: 'Herbst- und Kleinstadt-Vibes pur – perfekt für gemütliche Abende.'
+        }
+      ],
+      diary: [
+        {
+          id: 1,
+          title: 'Mein Neustart mit Lumie',
+          mood: 'Cozy',
+          text: 'Heute nehme ich mir bewusst Zeit für meine Routinen, einen leckeren Drink und gute Musik. Es fühlt sich so gut an, einen eigenen ästhetischen Ort für meine Ideen zu haben.',
+          date: 'Heute'
+        }
+      ],
+      songs: [
+        {
+          id: 1,
+          title: 'Sunday Morning – Velvet Dream',
+          platform: 'Spotify',
+          url: 'https://open.spotify.com/',
+          note: 'Warmer Acoustic-Sound für entspannte Tage.'
+        },
+        {
+          id: 2,
+          title: 'Golden Hour Vibes – Lofi Cafe',
+          platform: 'YouTube',
+          url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
+          note: 'Perfekt zum Lernen oder Chillen.'
+        },
+        {
+          id: 3,
+          title: 'Soft Evening Playlist',
+          platform: 'Amazon Music',
+          url: 'https://music.amazon.com/',
+          note: 'Für ruhige Abende.'
+        }
+      ],
+      wardrobe: [
+        { id: 1, name: 'Cremefarbener Strickpullover', category: 'Oberteile', color: '#EDE5DA', img: '' },
+        { id: 2, name: 'Wide-Leg Stoffhose', category: 'Hosen & Röcke', color: '#C9BDB2', img: '' },
+        { id: 3, name: 'Goldene Hoops', category: 'Accessoires', color: '#E3C598', img: '' }
+      ],
+      wishlist: [
+        { id: 1, name: 'Beiger Wollmantel', category: 'Oberteile', price: 'ca. 89 €', url: '', note: 'Für den Herbst/Winter' },
+        { id: 2, name: 'Seiden-Scrunchie Set (Rosa)', category: 'Accessoires', price: '18 €', url: '', note: 'Schonend für die Haare' }
+      ],
+      recipes: [
+        {
+          id: 1,
+          title: 'Berry Yogurt Bowl',
+          category: 'Frühstück',
+          ingredients: '200 g griechischer Joghurt\n1 Handvoll Beeren\n3 EL knuspriges Granola\n1 TL Honig',
+          steps: 'Joghurt in eine Schale geben, Beeren und Granola anrichten und mit etwas Honig verfeinern.',
+          img: ''
+        },
+        {
+          id: 2,
+          title: 'Iced Vanilla Latte',
+          category: 'Drinks',
+          ingredients: '1 Espresso oder starker Kaffee\n180 ml kalte Milch oder Haferdrink\n1 TL Vanillesirup\nEiswürfel',
+          steps: 'Glas mit Eiswürfeln füllen, Vanillesirup und Milch dazugeben und den Kaffee langsam darübergießen.',
+          img: ''
+        }
+      ]
+    };
+
+    let state = loadState();
+    let selectedMood = 'Happy';
+    let currentSongIndex = 0;
+    let isPlaying = false;
+    let wardrobeFilter = 'Alle';
+    let recipeFilter = 'Alle';
+    let bookFilter = 'Alle';
+    let movieFilter = 'Alle';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('lumie_state_v2');
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          routines: {
+            morning: Array.isArray(parsed?.routines?.morning) ? parsed.routines.morning : DEFAULT_STATE.routines.morning,
+            night: Array.isArray(parsed?.routines?.night) ? parsed.routines.night : DEFAULT_STATE.routines.night
+          },
+          dailyFlow: {
+            ...DEFAULT_STATE.dailyFlow,
+            ...(parsed?.dailyFlow || {})
+          }
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('lumie_state_v2', JSON.stringify(state));
+      } catch (e) {
+        showToast('Speicherlimit erreicht – nutze kleinere Bilder.');
+      }
+      updateHomeWidgets();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function previewFileLabel(input, labelId) {
+      const el = document.getElementById(labelId);
+      if (input.files && input.files[0]) {
+        const name = input.files[0].name;
+        el.textContent = name.slice(0, 18) + (name.length > 18 ? '…' : '');
+      }
+    }
+
+    function fileToBase64(file, callback) {
+      if (!file) { callback(''); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => callback(e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return '';
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        if (btn.closest('aside')) {
+          btn.className = isActive
+            ? 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all bg-softSand text-taupe'
+            : 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all text-muted hover:bg-softSand/60 hover:text-taupe';
+        } else {
+          btn.className = isActive
+            ? 'nav-btn flex flex-col items-center justify-center gap-1 text-roseDark transition'
+            : 'nav-btn flex flex-col items-center justify-center gap-1 text-muted transition';
+        }
+      });
+
+      if (tabName === 'studio') renderStudio();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function openJournalSub(sub) {
+      switchTab('journal');
+      switchJournalSub(sub);
+    }
+
+    function switchJournalSub(sub) {
+      document.querySelectorAll('.jsub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`jsub-${sub}`).classList.remove('hidden');
+      document.querySelectorAll('.jsub-btn').forEach(b => {
+        b.className = b.dataset.jsub === sub
+          ? 'jsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper'
+          : 'jsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe';
+      });
+    }
+    document.querySelectorAll('.jsub-btn').forEach(b => b.addEventListener('click', () => switchJournalSub(b.dataset.jsub)));
+
+    function switchDailyFlowSub(sub) {
+      document.querySelectorAll('.dfsub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`dfsub-${sub}`).classList.remove('hidden');
+      document.querySelectorAll('.dfsub-btn').forEach(b => {
+        b.className = b.dataset.dfsub === sub
+          ? 'dfsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper'
+          : 'dfsub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe';
+      });
+    }
+    document.querySelectorAll('.dfsub-btn').forEach(b => b.addEventListener('click', () => switchDailyFlowSub(b.dataset.dfsub)));
+
+    function switchMusicSub(sub) {
+      document.querySelectorAll('.msub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`msub-${sub}`).classList.remove('hidden');
+      document.querySelectorAll('.msub-btn').forEach(b => {
+        b.className = b.dataset.msub === sub
+          ? 'msub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper'
+          : 'msub-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe';
+      });
+    }
+    document.querySelectorAll('.msub-btn').forEach(b => b.addEventListener('click', () => switchMusicSub(b.dataset.msub)));
+
+    function switchClosetSub(sub) {
+      document.querySelectorAll('.csub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`csub-${sub}`).classList.remove('hidden');
+      document.querySelectorAll('.csub-btn').forEach(b => {
+        b.className = b.dataset.csub === sub
+          ? 'csub-btn px-4 py-1.5 rounded-full text-xs font-medium transition bg-taupe text-paper'
+          : 'csub-btn px-4 py-1.5 rounded-full text-xs font-medium transition text-muted hover:text-taupe';
+      });
+    }
+    document.querySelectorAll('.csub-btn').forEach(b => b.addEventListener('click', () => switchClosetSub(b.dataset.csub)));
+
+    // =========================================================================
+    // HOME WIDGETS
+    // =========================================================================
+    function initDateAndQuote() {
+      const now = new Date();
+      const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+      document.getElementById('home-date').textContent = now.toLocaleDateString('de-DE', opts);
+      document.getElementById('mobile-date-badge').textContent = now.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+      document.getElementById('daily-quote').textContent = QUOTES[now.getDate() % QUOTES.length];
+    }
+
+    function updateHomeWidgets() {
+      const m = state.routines.morning;
+      const n = state.routines.night;
+      const mDone = m.filter(x => x.done).length;
+      const nDone = n.filter(x => x.done).length;
+      const mPct = m.length ? Math.round((mDone / m.length) * 100) : 0;
+      const nPct = n.length ? Math.round((nDone / n.length) * 100) : 0;
+      const total = m.length + n.length;
+      const totalPct = total ? Math.round(((mDone + nDone) / total) * 100) : 0;
+
+      const openGoals = state.goals.filter(g => !g.done).length;
+      document.getElementById('home-open-goals-text').textContent = `${openGoals} offene ${openGoals === 1 ? 'Ziel' : 'Ziele'}`;
+      document.getElementById('home-routine-percent').textContent = `${totalPct}%`;
+      document.getElementById('home-morning-count').textContent = `${mDone}/${m.length}`;
+      document.getElementById('home-night-count').textContent = `${nDone}/${n.length}`;
+      document.getElementById('home-morning-bar').style.width = `${mPct}%`;
+      document.getElementById('home-night-bar').style.width = `${nPct}%`;
+
+      const df = state.dailyFlow || { steps: 0, waterMl: 0, waterGoal: 2000 };
+      const wPct = df.waterGoal > 0 ? Math.min(100, Math.round((df.waterMl / df.waterGoal) * 100)) : 0;
+      document.getElementById('home-water-value').textContent = `${(df.waterMl || 0).toLocaleString('de-DE')} ml`;
+      document.getElementById('home-water-goal').textContent = `Ziel: ${(df.waterGoal || 2000).toLocaleString('de-DE')} ml`;
+      document.getElementById('home-water-pct').textContent = `${wPct}%`;
+      document.getElementById('home-water-bar').style.width = `${wPct}%`;
+      document.getElementById('home-steps-summary').textContent = `${(df.steps || 0).toLocaleString('de-DE')} Schritte heute`;
+    }
+
+    // =========================================================================
+    // JOURNAL: ROUTINES, GOALS, PIXELS, VISION, DIARY
+    // =========================================================================
+    function renderRoutines() {
+      ['morning', 'night'].forEach(type => {
+        const list = state.routines[type];
+        const ul = document.getElementById(`${type}-list`);
+        const doneCount = list.filter(x => x.done).length;
+        const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+
+        document.getElementById(`${type}-stats`).textContent = `${doneCount} von ${list.length} erledigt`;
+        document.getElementById(`${type}-progress`).style.width = `${pct}%`;
+
+        ul.innerHTML = list.map(item => `
+          <li class="flex items-center justify-between gap-3 bg-cream/70 border border-line/70 rounded-2xl px-3.5 py-2.5">
+            <button onclick="toggleRoutine('${type}', ${item.id})" class="flex items-center gap-3 flex-1 text-left">
+              <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition ${item.done ? 'bg-rose border-rose text-paper' : 'border-muted/50 bg-paper'}">
+                ${item.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+              </span>
+              <span class="text-sm ${item.done ? 'line-through text-muted' : 'text-taupe'}">${escapeHtml(item.text)}</span>
+            </button>
+            <button onclick="deleteRoutine('${type}', ${item.id})" class="text-muted/50 hover:text-roseDark transition p-1" title="Löschen">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </li>
+        `).join('');
+      });
+      lucide.createIcons();
+    }
+
+    function toggleRoutine(type, id) {
+      const item = state.routines[type].find(i => i.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+      renderRoutines();
+    }
+
+    function addRoutineItem(e, type) {
+      e.preventDefault();
+      const input = document.getElementById(`${type}-input`);
+      const text = input.value.trim();
+      if (!text) return;
+      state.routines[type].push({ id: Date.now(), text, done: false });
+      input.value = '';
+      saveState();
+      renderRoutines();
+      showToast('Punkt hinzugefügt');
+    }
+
+    function deleteRoutine(type, id) {
+      state.routines[type] = state.routines[type].filter(i => i.id !== id);
+      saveState();
+      renderRoutines();
+    }
+
+    function renderGoals() {
+      const openCount = state.goals.filter(g => !g.done).length;
+      document.getElementById('goals-badge').textContent = `${openCount} offen`;
+      const ul = document.getElementById('goals-list');
+      if (!state.goals.length) {
+        ul.innerHTML = `<p class="text-sm text-muted text-center py-6">Noch keine Ziele – setz dir dein erstes Glow-up Ziel.</p>`;
+        return;
+      }
+      ul.innerHTML = state.goals.map(g => `
+        <li class="flex items-center justify-between gap-3 bg-cream/70 border border-line/80 rounded-2xl px-4 py-3">
+          <button onclick="toggleGoal(${g.id})" class="flex items-center gap-3 flex-1 text-left">
+            <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition ${g.done ? 'bg-taupe border-taupe text-paper' : 'border-muted/50 bg-paper'}">
+              ${g.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-medium ${g.done ? 'line-through text-muted' : 'text-taupe'}">${escapeHtml(g.text)}</p>
+              <span class="inline-block text-[10px] uppercase tracking-wider text-roseDark mt-0.5">${escapeHtml(g.category)}</span>
+            </div>
+          </button>
+          <button onclick="deleteGoal(${g.id})" class="text-muted/50 hover:text-roseDark p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </li>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addGoal(e) {
+      e.preventDefault();
+      const input = document.getElementById('goal-input');
+      const cat = document.getElementById('goal-cat').value;
+      const text = input.value.trim();
+      if (!text) return;
+      state.goals.unshift({ id: Date.now(), text, category: cat, done: false });
+      input.value = '';
+      saveState();
+      renderGoals();
+      showToast('Ziel gespeichert');
+    }
+
+    function toggleGoal(id) {
+      const g = state.goals.find(x => x.id === id);
+      if (g) g.done = !g.done;
+      saveState();
+      renderGoals();
+    }
+
+    function deleteGoal(id) {
+      state.goals = state.goals.filter(x => x.id !== id);
+      saveState();
+      renderGoals();
+    }
+
+    // 0 = Nicht geschafft, 1 = Halb, 2 = Geschafft
+    function renderPixelsGrid() {
+      const container = document.getElementById('pixels-grid-container');
+      if (!state.pixelHabits.length) {
+        container.innerHTML = `<p class="text-sm text-muted text-center py-6">Noch keine Pixel-Habits angelegt. Füge oben dein erstes Ziel hinzu.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.pixelHabits.map(habit => {
+        const pixelsHtml = habit.days.map((val, idx) => {
+          const colorClass = val === 2
+            ? 'bg-roseDark border-roseDark text-paper'
+            : val === 1
+              ? 'bg-blush border-rose text-taupe'
+              : 'bg-softSand border-line text-muted';
+          const statusLabel = val === 2 ? 'Geschafft' : val === 1 ? 'Halb' : 'Nicht geschafft';
+          return `
+            <button
+              type="button"
+              onclick="cyclePixel(${habit.id}, ${idx})"
+              title="Tag ${idx + 1}: ${statusLabel}"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border ${colorClass} flex items-center justify-center text-[10px] font-medium transition hover:scale-105 active:scale-95"
+            >
+              ${idx + 1}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-cream/70 border border-line/80 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-serif text-xl font-semibold text-taupe">${escapeHtml(habit.name)}</h4>
+              <button onclick="deletePixelHabit(${habit.id})" class="text-muted/60 hover:text-roseDark p-1" title="Löschen">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${pixelsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function addPixelHabit(e) {
+      e.preventDefault();
+      const input = document.getElementById('pixel-habit-input');
+      const name = input.value.trim();
+      if (!name) return;
+      state.pixelHabits.unshift({
+        id: Date.now(),
+        name,
+        days: Array(14).fill(0)
+      });
+      input.value = '';
+      saveState();
+      renderPixelsGrid();
+      showToast('Pixel-Habit hinzugefügt');
+    }
+
+    function cyclePixel(habitId, dayIdx) {
+      const habit = state.pixelHabits.find(h => h.id === habitId);
+      if (!habit) return;
+      habit.days[dayIdx] = (habit.days[dayIdx] + 1) % 3;
+      saveState();
+      renderPixelsGrid();
+    }
+
+    function deletePixelHabit(habitId) {
+      state.pixelHabits = state.pixelHabits.filter(h => h.id !== habitId);
+      saveState();
+      renderPixelsGrid();
+    }
+
+    function addVisionCard(e) {
+      e.preventDefault();
+      const title = document.getElementById('vision-title').value.trim();
+      const vibe = document.getElementById('vision-vibe').value;
+      const emoji = document.getElementById('vision-emoji').value.trim() || '✨';
+      const note = document.getElementById('vision-note').value.trim();
+      const fileInput = document.getElementById('vision-img');
+
+      fileToBase64(fileInput.files[0], (img) => {
+        state.visionCards.unshift({ id: Date.now(), title, vibe, emoji, note, img });
+        document.getElementById('vision-title').value = '';
+        document.getElementById('vision-emoji').value = '';
+        document.getElementById('vision-note').value = '';
+        fileInput.value = '';
+        document.getElementById('vision-file-label').textContent = 'Inspo-Foto (optional)';
+        saveState();
+        renderVisionBoard();
+        showToast('Auf dein Vision Board gepinnt');
+      });
+    }
+
+    function deleteVisionCard(id) {
+      state.visionCards = state.visionCards.filter(v => v.id !== id);
+      saveState();
+      renderVisionBoard();
+    }
+
+    function renderVisionBoard() {
+      const grid = document.getElementById('vision-grid');
+      if (!state.visionCards.length) {
+        grid.innerHTML = `<p class="col-span-full text-sm text-muted text-center py-6">Dein Vision Board ist noch leer – pinn dir deine erste Idee an.</p>`;
+        return;
+      }
+      grid.innerHTML = state.visionCards.map(card => `
+        <article class="bg-paper border border-line rounded-3xl overflow-hidden shadow-card flex flex-col justify-between">
+          <div>
+            ${card.img
+              ? `<img src="${card.img}" alt="${escapeHtml(card.title)}" class="w-full h-44 object-cover border-b border-line" />`
+              : `<div class="h-28 bg-gradient-to-br from-blush/35 via-softSand to-cream border-b border-line/60 flex items-center justify-center text-3xl">${escapeHtml(card.emoji || '✨')}</div>`
+            }
+            <div class="p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] uppercase tracking-wider font-semibold bg-blush/30 text-roseDark px-2.5 py-0.5 rounded-full">${escapeHtml(card.vibe)}</span>
+                <button onclick="deleteVisionCard(${card.id})" class="text-muted/60 hover:text-roseDark p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+              <h4 class="font-serif text-xl font-semibold text-taupe leading-snug">${escapeHtml(card.emoji ? card.emoji + ' ' : '')}${escapeHtml(card.title)}</h4>
+              ${card.note ? `<p class="text-xs text-muted mt-1.5 leading-relaxed">${escapeHtml(card.note)}</p>` : ''}
+            </div>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function selectMood(mood) {
+      selectedMood = mood;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        const active = btn.dataset.mood === mood;
+        btn.className = active
+          ? 'mood-btn px-3 py-1 rounded-full text-xs border border-rose bg-blush/40 text-taupe font-medium transition'
+          : 'mood-btn px-3 py-1 rounded-full text-xs border border-line bg-cream text-muted transition';
+      });
+    }
+
+    function addDiaryEntry(e) {
+      e.preventDefault();
+      const title = document.getElementById('diary-title').value.trim();
+      const text = document.getElementById('diary-text').value.trim();
+      if (!title || !text) return;
+      const dateStr = new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
+      state.diary.unshift({ id: Date.now(), title, mood: selectedMood, text, date: dateStr });
+      document.getElementById('diary-title').value = '';
+      document.getElementById('diary-text').value = '';
+      saveState();
+      renderDiary();
+      showToast('Tagebuch-Eintrag gespeichert');
+    }
+
+    function deleteDiary(id) {
+      state.diary = state.diary.filter(d => d.id !== id);
+      saveState();
+      renderDiary();
+    }
+
+    function renderDiary() {
+      const wrap = document.getElementById('diary-list');
+      if (!state.diary.length) {
+        wrap.innerHTML = `<p class="text-sm text-muted col-span-full text-center py-6">Dein Tagebuch ist noch leer.</p>`;
+        return;
+      }
+      wrap.innerHTML = state.diary.map(d => `
+        <article class="bg-paper border border-line rounded-3xl p-5 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] uppercase tracking-wider font-semibold bg-blush/35 text-roseDark px-2.5 py-0.5 rounded-full">${escapeHtml(d.mood)}</span>
+              <span class="text-[11px] text-muted">${escapeHtml(d.date)}</span>
+            </div>
+            <h4 class="font-serif text-xl font-semibold text-taupe mb-2">${escapeHtml(d.title)}</h4>
+            <p class="text-sm text-muted leading-relaxed whitespace-pre-line">${escapeHtml(d.text)}</p>
+          </div>
+          <div class="flex justify-end mt-4 pt-3 border-t border-line/60">
+            <button onclick="deleteDiary(${d.id})" class="text-xs text-muted hover:text-roseDark inline-flex items-center gap-1 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Löschen
+            </button>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // DAILY FLOW: STEPS, WATER & RECIPES / DRINKS
+    // =========================================================================
+    function renderDailyFlow() {
+      const df = state.dailyFlow;
+      const stepsPct = df.stepsGoal > 0 ? Math.min(100, Math.round((df.steps / df.stepsGoal) * 100)) : 0;
+      const waterPct = df.waterGoal > 0 ? Math.min(100, Math.round((df.waterMl / df.waterGoal) * 100)) : 0;
+
+      document.getElementById('steps-current-display').textContent = (df.steps || 0).toLocaleString('de-DE');
+      document.getElementById('steps-goal-label').textContent = (df.stepsGoal || 8000).toLocaleString('de-DE');
+      document.getElementById('steps-pct').textContent = `${stepsPct}%`;
+      document.getElementById('steps-bar').style.width = `${stepsPct}%`;
+      document.getElementById('steps-goal-input').value = df.stepsGoal || 8000;
+
+      document.getElementById('water-current-display').textContent = `${(df.waterMl || 0).toLocaleString('de-DE')} ml`;
+      document.getElementById('water-goal-label').textContent = (df.waterGoal || 2000).toLocaleString('de-DE');
+      document.getElementById('water-pct').textContent = `${waterPct}%`;
+      document.getElementById('water-bar').style.width = `${waterPct}%`;
+      document.getElementById('water-goal-input').value = df.waterGoal || 2000;
+    }
+
+    function addSteps(amount) {
+      state.dailyFlow.steps = Math.max(0, (state.dailyFlow.steps || 0) + amount);
+      saveState();
+      renderDailyFlow();
+      showToast(amount >= 0 ? `+${amount.toLocaleString('de-DE')} Schritte` : `${amount.toLocaleString('de-DE')} Schritte`);
+    }
+
+    function setStepsManual(e) {
+      e.preventDefault();
+      const input = document.getElementById('steps-manual-input');
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 0) return;
+      state.dailyFlow.steps = val;
+      input.value = '';
+      saveState();
+      renderDailyFlow();
+      showToast('Schritte aktualisiert');
+    }
+
+    function updateStepsGoal(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed >= 500) {
+        state.dailyFlow.stepsGoal = parsed;
+        saveState();
+        renderDailyFlow();
+      }
+    }
+
+    function resetSteps() {
+      state.dailyFlow.steps = 0;
+      saveState();
+      renderDailyFlow();
+      showToast('Schritte zurückgesetzt');
+    }
+
+    function addWater(ml) {
+      state.dailyFlow.waterMl = Math.max(0, (state.dailyFlow.waterMl || 0) + ml);
+      saveState();
+      renderDailyFlow();
+      showToast(ml >= 0 ? `+${ml} ml Wasser` : `${ml} ml Wasser`);
+    }
+
+    function updateWaterGoal(val) {
+      const parsed = parseInt(val, 10);
+      if (!isNaN(parsed) && parsed >= 250) {
+        state.dailyFlow.waterGoal = parsed;
+        saveState();
+        renderDailyFlow();
+      }
+    }
+
+    function resetWater() {
+      state.dailyFlow.waterMl = 0;
+      saveState();
+      renderDailyFlow();
+      showToast('Wasser-Tracker zurückgesetzt');
+    }
+
+    function addRecipe(e) {
+      e.preventDefault();
+      const title = document.getElementById('recipe-title').value.trim();
+      const category = document.getElementById('recipe-cat').value;
+      const ingredients = document.getElementById('recipe-ingredients').value.trim();
+      const steps = document.getElementById('recipe-steps').value.trim();
+      const fileInput = document.getElementById('recipe-img');
+      fileToBase64(fileInput.files[0], (img) => {
+        state.recipes.unshift({ id: Date.now(), title, category, ingredients, steps, img });
+        document.getElementById('recipe-title').value = '';
+        document.getElementById('recipe-ingredients').value = '';
+        document.getElementById('recipe-steps').value = '';
+        fileInput.value = '';
+        document.getElementById('recipe-file-label').textContent = 'Foto (optional)';
+        saveState();
+        renderRecipes();
+        showToast('Gespeichert');
+      });
+    }
+
+    function filterRecipes(cat) {
+      recipeFilter = cat;
+      document.querySelectorAll('.rf-btn').forEach(b => {
+        b.className = b.dataset.rf === cat
+          ? 'rf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition'
+          : 'rf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition';
+      });
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const grid = document.getElementById('recipes-grid');
+      const items = recipeFilter === 'Alle'
+        ? state.recipes
+        : state.recipes.filter(r => r.category === recipeFilter);
+
+      if (!items.length) {
+        grid.innerHTML = `<p class="col-span-full text-sm text-muted text-center py-6">Keine Einträge in dieser Kategorie.</p>`;
+        return;
+      }
+      grid.innerHTML = items.map(r => `
+        <article class="bg-paper border border-line rounded-3xl overflow-hidden shadow-card flex flex-col justify-between">
+          <div>
+            ${r.img ? `<img src="${r.img}" alt="${escapeHtml(r.title)}" class="w-full h-40 object-cover border-b border-line" />` : ''}
+            <div class="p-5">
+              <span class="text-[10px] uppercase tracking-wider bg-softSand text-muted font-semibold px-2.5 py-0.5 rounded-full">${escapeHtml(r.category)}</span>
+              <h4 class="font-serif text-2xl font-semibold text-taupe mt-2">${escapeHtml(r.title)}</h4>
+              <p class="text-xs text-muted mt-1 line-clamp-2">${escapeHtml(r.steps)}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-4 flex items-center justify-between">
+            <button onclick="openRecipeModal(${r.id})" class="text-xs font-medium text-taupe bg-cream border border-line hover:border-rose px-4 py-1.5 rounded-full transition">
+              Ansehen
+            </button>
+            <button onclick="deleteRecipe(${r.id})" class="text-muted/60 hover:text-roseDark p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function openRecipeModal(id) {
+      const r = state.recipes.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('modal-recipe-cat').textContent = r.category;
+      document.getElementById('modal-recipe-title').textContent = r.title;
+      const imgWrap = document.getElementById('modal-recipe-img-wrap');
+      if (r.img) {
+        document.getElementById('modal-recipe-img').src = r.img;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+      document.getElementById('modal-recipe-ingredients').innerHTML = r.ingredients
+        .split('\n')
+        .filter(Boolean)
+        .map(line => `<li>${escapeHtml(line.trim())}</li>`)
+        .join('');
+      document.getElementById('modal-recipe-steps').textContent = r.steps;
+      document.getElementById('recipe-modal').classList.remove('hidden');
+    }
+
+    function closeRecipeModal() {
+      document.getElementById('recipe-modal').classList.add('hidden');
+    }
+
+    function deleteRecipe(id) {
+      state.recipes = state.recipes.filter(r => r.id !== id);
+      saveState();
+      renderRecipes();
+    }
+
+    // =========================================================================
+    // FOTO-STUDIO & 9:16 STORY CREATOR
+    // =========================================================================
+    let studioMode = 'photo';
+    let studioBg = '#F8F4EE';
+    let studioImage = new Image();
+
+    const DEFAULT_STUDIO_SVG = `data:image/svg+xml;charset=utf-8,` + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#EEDAD8"/>
+            <stop offset="50%" stop-color="#F6EDE3"/>
+            <stop offset="100%" stop-color="#E2CFC0"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="800" fill="url(#g)"/>
+        <circle cx="560" cy="240" r="140" fill="#FFFDF9" opacity="0.45"/>
+        <path d="M230 560 C230 430, 570 430, 570 560 Z" fill="#FFFDF9" opacity="0.65"/>
+        <rect x="290" y="340" width="220" height="190" rx="28" fill="#D9A7A7" opacity="0.55"/>
+        <circle cx="400" cy="435" r="54" fill="#FFFDF9" opacity="0.6"/>
+        <text x="400" y="655" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="38" fill="#6B5A53">Lade dein Foto hoch</text>
+        <text x="400" y="698" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#8C7A72" letter-spacing="3">LUMIE FOTO-STUDIO</text>
+      </svg>
+    `);
+
+    studioImage.onload = () => renderStudio();
+    studioImage.src = DEFAULT_STUDIO_SVG;
+
+    function handleStudioUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          studioImage = img;
+          renderStudio();
+          showToast('Foto geladen');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setStudioMode(mode) {
+      studioMode = mode;
+      document.getElementById('mode-photo-btn').className = mode === 'photo'
+        ? 'px-3.5 py-1 rounded-full text-xs font-medium bg-taupe text-paper transition'
+        : 'px-3.5 py-1 rounded-full text-xs font-medium text-muted hover:text-taupe transition';
+      document.getElementById('mode-story-btn').className = mode === 'story'
+        ? 'px-3.5 py-1 rounded-full text-xs font-medium bg-taupe text-paper transition'
+        : 'px-3.5 py-1 rounded-full text-xs font-medium text-muted hover:text-taupe transition';
+      document.getElementById('story-options').classList.toggle('hidden', mode !== 'story');
+      renderStudio();
+    }
+
+    function setStoryBg(color) {
+      studioBg = color;
+      renderStudio();
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        original: { b: 100, c: 100, s: 100, sep: 0, g: 0, f: 0 },
+        vintage:  { b: 106, c: 94,  s: 82,  sep: 42, g: 20, f: 34 },
+        polaroid: { b: 112, c: 90,  s: 88,  sep: 24, g: 12, f: 24 },
+        softfilm: { b: 108, c: 92,  s: 95,  sep: 16, g: 15, f: 20 },
+        bw:       { b: 105, c: 122, s: 0,   sep: 10, g: 24, f: 32 },
+        retro:    { b: 104, c: 86,  s: 70,  sep: 48, g: 30, f: 45 }
+      };
+      const p = presets[name];
+      if (!p) return;
+      document.getElementById('sl-brightness').value = p.b;
+      document.getElementById('sl-contrast').value = p.c;
+      document.getElementById('sl-saturate').value = p.s;
+      document.getElementById('sl-sepia').value = p.sep;
+      document.getElementById('sl-grain').value = p.g;
+      document.getElementById('sl-fade').value = p.f;
+      renderStudio();
+    }
+
+    function resetStudioControls() {
+      applyPreset('original');
+      document.getElementById('story-frame').value = 'polaroid';
+      renderStudio();
+      showToast('Filter zurückgesetzt');
+    }
+
+    function renderStudio() {
+      const canvas = document.getElementById('studio-canvas');
+      if (!canvas || !studioImage.width) return;
+      const ctx = canvas.getContext('2d');
+
+      const b = +document.getElementById('sl-brightness').value;
+      const c = +document.getElementById('sl-contrast').value;
+      const s = +document.getElementById('sl-saturate').value;
+      const sep = +document.getElementById('sl-sepia').value;
+      const grain = +document.getElementById('sl-grain').value;
+      const fade = +document.getElementById('sl-fade').value;
+      const frameType = document.getElementById('story-frame').value;
+
+      document.getElementById('val-brightness').textContent = `${b}%`;
+      document.getElementById('val-contrast').textContent = `${c}%`;
+      document.getElementById('val-saturate').textContent = `${s}%`;
+      document.getElementById('val-sepia').textContent = `${sep}%`;
+      document.getElementById('val-grain').textContent = `${grain}%`;
+      document.getElementById('val-fade').textContent = `${fade}%`;
+
+      const filterStr = `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sep}%)`;
+
+      if (studioMode === 'photo') {
+        const maxSide = 900;
+        const ratio = Math.min(maxSide / studioImage.width, maxSide / studioImage.height, 1);
+        const imgW = Math.round(studioImage.width * ratio);
+        const imgH = Math.round(studioImage.height * ratio);
+
+        const pad = frameType === 'polaroid' ? 36 : frameType === 'retro' ? 28 : 0;
+        const bottomExtra = frameType === 'polaroid' ? 76 : 0;
+        canvas.width = imgW + pad * 2;
+        canvas.height = imgH + pad * 2 + bottomExtra;
+
+        if (pad > 0 || bottomExtra > 0) {
+          ctx.fillStyle = frameType === 'retro' ? '#EFE6DA' : '#FFFDF9';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          if (frameType === 'retro') {
+            ctx.strokeStyle = '#D9A7A7';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+          }
+        }
+
+        ctx.save();
+        ctx.filter = filterStr;
+        ctx.drawImage(studioImage, pad, pad, imgW, imgH);
+        ctx.restore();
+
+        if (fade > 0) drawFadeAndVignette(ctx, pad, pad, imgW, imgH, fade / 100);
+        if (grain > 0) drawGrain(ctx, pad, pad, imgW, imgH, grain);
+      } else {
+        canvas.width = 720;
+        canvas.height = 1280;
+        const text = document.getElementById('story-text').value;
+        const fontChoice = document.getElementById('story-font').value;
+        const pos = document.getElementById('story-text-pos').value;
+        const isDarkBg = studioBg.toLowerCase() === '#4a3f3b';
+
+        ctx.fillStyle = studioBg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const padX = frameType === 'none' ? 40 : 62;
+        const cardW = canvas.width - padX * 2;
+        const imgH = frameType === 'polaroid' ? 760 : 880;
+        const cardY = pos === 'top' ? 230 : 140;
+
+        if (frameType === 'polaroid') {
+          ctx.save();
+          ctx.shadowColor = 'rgba(74, 63, 59, 0.16)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = '#FFFDF9';
+          ctx.fillRect(padX - 24, cardY - 24, cardW + 48, imgH + 140);
+          ctx.restore();
+        } else if (frameType === 'retro') {
+          ctx.save();
+          ctx.fillStyle = '#EFE6DA';
+          ctx.fillRect(padX - 18, cardY - 18, cardW + 36, imgH + 36);
+          ctx.strokeStyle = '#D9A7A7';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(padX - 10, cardY - 10, cardW + 20, imgH + 20);
+          ctx.restore();
+        }
+
+        ctx.save();
+        if (frameType === 'none') {
+          roundRectPath(ctx, padX, cardY, cardW, imgH, 32);
+          ctx.clip();
+        } else {
+          ctx.beginPath();
+          ctx.rect(padX, cardY, cardW, imgH);
+          ctx.clip();
+        }
+
+        const scale = Math.max(cardW / studioImage.width, imgH / studioImage.height);
+        const drawW = studioImage.width * scale;
+        const drawH = studioImage.height * scale;
+        const drawX = padX + (cardW - drawW) / 2;
+        const drawY = cardY + (imgH - drawH) / 2;
+
+        ctx.filter = filterStr;
+        ctx.drawImage(studioImage, drawX, drawY, drawW, drawH);
+        ctx.filter = 'none';
+
+        if (fade > 0) drawFadeAndVignette(ctx, padX, cardY, cardW, imgH, fade / 100);
+        if (grain > 0) drawGrain(ctx, padX, cardY, cardW, imgH, grain);
+        ctx.restore();
+
+        if (text.trim()) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (fontChoice === 'serif') ctx.font = '500 54px "Cormorant Garamond", Georgia, serif';
+          else if (fontChoice === 'italic') ctx.font = 'italic 500 52px "Playfair Display", Georgia, serif';
+          else ctx.font = '400 34px "DM Sans", sans-serif';
+
+          if (frameType === 'polaroid' && pos === 'bottom') {
+            ctx.fillStyle = '#4A3F3B';
+            ctx.fillText(text, canvas.width / 2, cardY + imgH + 62);
+          } else {
+            ctx.fillStyle = isDarkBg ? '#FFFDF9' : '#4A3F3B';
+            const ty = pos === 'top' ? 130 : cardY + imgH + 92;
+            ctx.fillText(text, canvas.width / 2, ty);
+          }
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = '400 18px "DM Sans", sans-serif';
+        ctx.fillStyle = isDarkBg ? 'rgba(255,253,249,0.55)' : 'rgba(122,107,101,0.6)';
+        ctx.fillText('L U M I E', canvas.width / 2, canvas.height - 64);
+        ctx.restore();
+      }
+    }
+
+    function drawFadeAndVignette(ctx, x, y, w, h, strength) {
+      ctx.save();
+      ctx.fillStyle = `rgba(232, 197, 197, ${strength * 0.28})`;
+      ctx.fillRect(x, y, w, h);
+      const grad = ctx.createRadialGradient(
+        x + w / 2, y + h / 2, Math.min(w, h) * 0.25,
+        x + w / 2, y + h / 2, Math.max(w, h) * 0.72
+      );
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, `rgba(28,22,20,${strength * 0.65})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    function drawGrain(ctx, x, y, w, h, amount) {
+      ctx.save();
+      ctx.globalAlpha = amount / 180;
+      const step = 4;
+      for (let i = x; i < x + w; i += step * 2) {
+        for (let j = y; j < y + h; j += step * 2) {
+          if (Math.random() > 0.55) {
+            ctx.fillStyle = Math.random() > 0.5 ? '#ffffff' : '#1f1916';
+            ctx.fillRect(i, j, 2, 2);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function downloadStudioImage() {
+      const canvas = document.getElementById('studio-canvas');
+      const link = document.createElement('a');
+      link.download = `lumie-${studioMode}-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Bild als PNG heruntergeladen');
+    }
+
+    // =========================================================================
+    // MUSIK & FAVES: PLATFORM DETECTION, VINYL, BOOKS & MOVIES
+    // =========================================================================
+    function detectPlatform(url, selected) {
+      if (selected && selected !== 'auto') return selected;
+      const lower = String(url || '').toLowerCase();
+      if (lower.includes('spotify.com') || lower.includes('spotify:')) return 'Spotify';
+      if (lower.includes('music.amazon.') || lower.includes('amazon.com/music') || lower.includes('amazon.de/music')) return 'Amazon Music';
+      if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'YouTube';
+      return 'Musik-Link';
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const match = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function extractSpotifyEmbedUrl(url) {
+      if (!url) return '';
+      const match = String(url).match(/open\.spotify\.com\/(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+      if (!match) return '';
+      return `https://open.spotify.com/embed/${match[1]}/${match[2]}`;
+    }
+
+    function renderPlaylist() {
+      document.getElementById('playlist-count').textContent = `${state.songs.length} ${state.songs.length === 1 ? 'Eintrag' : 'Einträge'}`;
+      const ul = document.getElementById('playlist-list');
+      if (!state.songs.length) {
+        ul.innerHTML = `<p class="text-xs text-muted py-4 text-center">Noch keine Songs oder Links in deiner Playlist.</p>`;
+        return;
+      }
+      ul.innerHTML = state.songs.map((song, idx) => {
+        const active = idx === currentSongIndex;
+        const safeUrl = sanitizeUrl(song.url);
+        return `
+          <li class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border transition ${active ? 'bg-blush/25 border-rose/50' : 'bg-cream/60 border-line/70 hover:bg-softSand/70'}">
+            <button onclick="playSong(${idx})" class="flex items-center gap-3 flex-1 text-left min-w-0">
+              <div class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${active ? 'bg-taupe text-paper' : 'bg-paper border border-line text-muted'}">
+                <i data-lucide="${active && isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-taupe truncate">${escapeHtml(song.title)}</p>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider bg-paper border border-line text-roseDark px-2 py-0.2 rounded-full">${escapeHtml(song.platform)}</span>
+                  ${song.note ? `<span class="text-xs text-muted truncate">${escapeHtml(song.note)}</span>` : ''}
+                </div>
+              </div>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              ${safeUrl ? `
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-muted hover:text-taupe p-1.5" title="Link öffnen">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              ` : ''}
+              <button onclick="deleteSong(${song.id})" class="text-muted/50 hover:text-roseDark p-1.5" title="Entfernen">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function updatePlayerUI() {
+      const song = state.songs[currentSongIndex] || {
+        title: 'Kein Song ausgewählt',
+        platform: 'Lumie',
+        url: '',
+        note: 'Füge rechts einen Link hinzu.'
+      };
+
+      document.getElementById('player-title').textContent = song.title;
+      document.getElementById('player-platform-badge').textContent = song.platform;
+      document.getElementById('player-note').textContent = song.note || 'Bereit für die Schallplatte.';
+      document.getElementById('vinyl-label-title').textContent = song.title;
+      document.getElementById('vinyl-label-platform').textContent = song.platform;
+
+      const vinyl = document.getElementById('main-vinyl');
+      const arm = document.getElementById('tonearm');
+      const status = document.getElementById('vinyl-status-pill');
+      const playBtn = document.getElementById('play-toggle-btn');
+
+      vinyl.classList.toggle('vinyl-paused', !isPlaying);
+      arm.classList.toggle('playing', isPlaying);
+      status.textContent = isPlaying ? 'Dreht…' : 'Pausiert';
+      status.className = isPlaying
+        ? 'text-[11px] font-medium bg-blush/40 text-roseDark px-3 py-1 rounded-full'
+        : 'text-[11px] font-medium bg-softSand text-muted px-3 py-1 rounded-full';
+      playBtn.innerHTML = `<i data-lucide="${isPlaying ? 'pause' : 'play'}" class="w-5 h-5 fill-current ${isPlaying ? '' : 'ml-0.5'}"></i>`;
+
+      const extLink = document.getElementById('player-external-link');
+      const safeUrl = sanitizeUrl(song.url);
+      if (safeUrl) {
+        extLink.href = safeUrl;
+        extLink.classList.remove('hidden');
+      } else {
+        extLink.classList.add('hidden');
+      }
+
+      const embedWrap = document.getElementById('embed-player-wrapper');
+      const embedFrame = document.getElementById('embed-player-iframe');
+      const hint = document.getElementById('player-hint');
+
+      const ytId = extractYouTubeId(song.url);
+      const spotifyEmbed = extractSpotifyEmbedUrl(song.url);
+
+      if (isPlaying && ytId) {
+        embedWrap.classList.remove('hidden');
+        hint.classList.add('hidden');
+        const src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
+        if (embedFrame.src !== src) embedFrame.src = src;
+      } else if (isPlaying && spotifyEmbed) {
+        embedWrap.classList.remove('hidden');
+        hint.classList.add('hidden');
+        if (embedFrame.src !== spotifyEmbed) embedFrame.src = spotifyEmbed;
+      } else {
+        embedWrap.classList.add('hidden');
+        hint.classList.remove('hidden');
+        embedFrame.src = '';
+      }
+
+      lucide.createIcons();
+      renderPlaylist();
+    }
+
+    function playSong(idx) {
+      if (idx === currentSongIndex) {
+        isPlaying = !isPlaying;
+      } else {
+        currentSongIndex = idx;
+        isPlaying = true;
+      }
+      updatePlayerUI();
+    }
+
+    function togglePlay() {
+      if (!state.songs.length) return;
+      isPlaying = !isPlaying;
+      updatePlayerUI();
+    }
+
+    function nextSong() {
+      if (!state.songs.length) return;
+      currentSongIndex = (currentSongIndex + 1) % state.songs.length;
+      isPlaying = true;
+      updatePlayerUI();
+    }
+
+    function prevSong() {
+      if (!state.songs.length) return;
+      currentSongIndex = (currentSongIndex - 1 + state.songs.length) % state.songs.length;
+      isPlaying = true;
+      updatePlayerUI();
+    }
+
+    function addSong(e) {
+      e.preventDefault();
+      const title = document.getElementById('song-title-input').value.trim();
+      const platformChoice = document.getElementById('song-platform-input').value;
+      const url = document.getElementById('song-url-input').value.trim();
+      const note = document.getElementById('song-note-input').value.trim();
+      const platform = detectPlatform(url, platformChoice);
+
+      state.songs.push({ id: Date.now(), title, platform, url, note });
+      currentSongIndex = state.songs.length - 1;
+      isPlaying = true;
+
+      document.getElementById('song-title-input').value = '';
+      document.getElementById('song-url-input').value = '';
+      document.getElementById('song-note-input').value = '';
+      saveState();
+      updatePlayerUI();
+      showToast(`${platform}-Link hinzugefügt`);
+    }
+
+    function deleteSong(id) {
+      state.songs = state.songs.filter(s => s.id !== id);
+      if (currentSongIndex >= state.songs.length) currentSongIndex = 0;
+      if (!state.songs.length) isPlaying = false;
+      saveState();
+      updatePlayerUI();
+    }
+
+    function addBookFave(e) {
+      e.preventDefault();
+      const title = document.getElementById('book-title').value.trim();
+      const author = document.getElementById('book-author').value.trim();
+      const rating = document.getElementById('book-rating').value;
+      const note = document.getElementById('book-note').value.trim();
+      state.books.unshift({ id: Date.now(), title, author, rating, note });
+      document.getElementById('book-title').value = '';
+      document.getElementById('book-author').value = '';
+      document.getElementById('book-note').value = '';
+      saveState();
+      renderBooks();
+      showToast('Buch-Favorit gespeichert');
+    }
+
+    function filterBooks(val) {
+      bookFilter = val;
+      document.querySelectorAll('.bf-btn').forEach(b => {
+        b.className = b.dataset.bf === val
+          ? 'bf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition'
+          : 'bf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition';
+      });
+      renderBooks();
+    }
+
+    function deleteBookFave(id) {
+      state.books = state.books.filter(b => b.id !== id);
+      saveState();
+      renderBooks();
+    }
+
+    function renderBooks() {
+      const grid = document.getElementById('books-grid');
+      const items = bookFilter === 'Alle' ? state.books : state.books.filter(b => b.rating === bookFilter);
+      if (!items.length) {
+        grid.innerHTML = `<p class="col-span-full text-sm text-muted text-center py-6">Noch keine Buch-Favoriten in dieser Auswahl.</p>`;
+        return;
+      }
+      grid.innerHTML = items.map(b => `
+        <article class="bg-paper border border-line rounded-3xl p-5 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] uppercase tracking-wider font-semibold bg-blush/30 text-roseDark px-2.5 py-0.5 rounded-full">${escapeHtml(b.rating || '5/5')} ★</span>
+              <button onclick="deleteBookFave(${b.id})" class="text-muted/60 hover:text-roseDark p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <h4 class="font-serif text-2xl font-semibold text-taupe">${escapeHtml(b.title)}</h4>
+            <p class="text-xs text-muted mt-0.5">${escapeHtml(b.author)}</p>
+            <p class="text-sm text-taupe/90 mt-3 leading-relaxed">${escapeHtml(b.note)}</p>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addMovieFave(e) {
+      e.preventDefault();
+      const title = document.getElementById('movie-title').value.trim();
+      const type = document.getElementById('movie-type').value;
+      const rating = document.getElementById('movie-rating').value;
+      const note = document.getElementById('movie-note').value.trim();
+      state.movies.unshift({ id: Date.now(), title, type, rating, note });
+      document.getElementById('movie-title').value = '';
+      document.getElementById('movie-note').value = '';
+      saveState();
+      renderMovies();
+      showToast('Favorit gespeichert');
+    }
+
+    function filterMovies(val) {
+      movieFilter = val;
+      document.querySelectorAll('.mf-btn').forEach(b => {
+        b.className = b.dataset.mf === val
+          ? 'mf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition'
+          : 'mf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition';
+      });
+      renderMovies();
+    }
+
+    function deleteMovieFave(id) {
+      state.movies = state.movies.filter(m => m.id !== id);
+      saveState();
+      renderMovies();
+    }
+
+    function renderMovies() {
+      const grid = document.getElementById('movies-grid');
+      const items = movieFilter === 'Alle' ? state.movies : state.movies.filter(m => m.type === movieFilter);
+      if (!items.length) {
+        grid.innerHTML = `<p class="col-span-full text-sm text-muted text-center py-6">Noch keine Filme oder Serien in dieser Auswahl.</p>`;
+        return;
+      }
+      grid.innerHTML = items.map(m => `
+        <article class="bg-paper border border-line rounded-3xl p-5 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider font-semibold bg-softSand text-taupe px-2.5 py-0.5 rounded-full">${escapeHtml(m.type)}</span>
+                <span class="text-[10px] uppercase tracking-wider font-semibold bg-blush/30 text-roseDark px-2.5 py-0.5 rounded-full">${escapeHtml(m.rating || '5/5')} ★</span>
+              </div>
+              <button onclick="deleteMovieFave(${m.id})" class="text-muted/60 hover:text-roseDark p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <h4 class="font-serif text-2xl font-semibold text-taupe">${escapeHtml(m.title)}</h4>
+            <p class="text-sm text-taupe/90 mt-2.5 leading-relaxed">${escapeHtml(m.note)}</p>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // CLOSET & WISHLIST
+    // =========================================================================
+    function addWardrobeItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('wardrobe-name').value.trim();
+      const category = document.getElementById('wardrobe-cat').value;
+      const color = document.getElementById('wardrobe-color').value;
+      const fileInput = document.getElementById('wardrobe-img');
+      fileToBase64(fileInput.files[0], (img) => {
+        state.wardrobe.unshift({ id: Date.now(), name, category, color, img });
+        document.getElementById('wardrobe-name').value = '';
+        fileInput.value = '';
+        document.getElementById('wardrobe-file-label').textContent = 'Bild (optional)';
+        saveState();
+        renderWardrobe();
+        showToast('Im Kleiderschrank gespeichert');
+      });
+    }
+
+    function filterWardrobe(cat) {
+      wardrobeFilter = cat;
+      document.querySelectorAll('.wf-btn').forEach(b => {
+        b.className = b.dataset.wf === cat
+          ? 'wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-taupe text-paper transition'
+          : 'wf-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border border-line text-muted hover:text-taupe transition';
+      });
+      renderWardrobe();
+    }
+
+    function renderWardrobe() {
+      const grid = document.getElementById('wardrobe-grid');
+      const items = wardrobeFilter === 'Alle'
+        ? state.wardrobe
+        : state.wardrobe.filter(i => i.category === wardrobeFilter);
+      if (!items.length) {
+        grid.innerHTML = `<p class="col-span-full text-sm text-muted text-center py-6">Keine Teile in dieser Kategorie.</p>`;
+        return;
+      }
+      grid.innerHTML = items.map(item => `
+        <div class="bg-paper border border-line rounded-3xl overflow-hidden shadow-card flex flex-col">
+          <div class="h-32 w-full flex items-center justify-center relative" style="background:${item.img ? '#F1EAE1' : item.color + '55'}">
+            ${item.img
+              ? `<img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+              : `<i data-lucide="shirt" class="w-9 h-9 text-taupe/45"></i>`
+            }
+            <button onclick="deleteWardrobe(${item.id})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-paper/90 text-muted hover:text-roseDark flex items-center justify-center shadow-sm">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="p-3.5">
+            <p class="text-sm font-medium text-taupe leading-snug">${escapeHtml(item.name)}</p>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="w-2.5 h-2.5 rounded-full border border-line" style="background:${item.color}"></span>
+              <span class="text-[11px] text-muted">${escapeHtml(item.category)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function deleteWardrobe(id) {
+      state.wardrobe = state.wardrobe.filter(i => i.id !== id);
+      saveState();
+      renderWardrobe();
+    }
+
+    function addWishlistItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('wish-name').value.trim();
+      const price = document.getElementById('wish-price').value.trim();
+      const category = document.getElementById('wish-cat').value;
+      const url = document.getElementById('wish-url').value.trim();
+      const note = document.getElementById('wish-note').value.trim();
+      state.wishlist.unshift({ id: Date.now(), name, price, category, url, note });
+      document.getElementById('wish-name').value = '';
+      document.getElementById('wish-price').value = '';
+      document.getElementById('wish-url').value = '';
+      document.getElementById('wish-note').value = '';
+      saveState();
+      renderWishlist();
+      showToast('Zur Wunschliste hinzugefügt');
+    }
+
+    function markWishBought(id) {
+      const item = state.wishlist.find(w => w.id === id);
+      if (!item) return;
+      state.wardrobe.unshift({
+        id: Date.now(),
+        name: item.name,
+        category: item.category === 'Beauty' ? 'Accessoires' : item.category,
+        color: '#E8C5C5',
+        img: ''
+      });
+      state.wishlist = state.wishlist.filter(w => w.id !== id);
+      saveState();
+      renderWishlist();
+      renderWardrobe();
+      showToast('In deinen Kleiderschrank verschoben');
+    }
+
+    function deleteWish(id) {
+      state.wishlist = state.wishlist.filter(w => w.id !== id);
+      saveState();
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      const wrap = document.getElementById('wishlist-list');
+      if (!state.wishlist.length) {
+        wrap.innerHTML = `<p class="col-span-full text-sm text-muted text-center py-6">Deine Wunschliste ist leer.</p>`;
+        return;
+      }
+      wrap.innerHTML = state.wishlist.map(w => {
+        const safeUrl = sanitizeUrl(w.url);
+        return `
+          <div class="bg-paper border border-line rounded-3xl p-4 sm:p-5 shadow-card flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[10px] uppercase tracking-wider bg-blush/30 text-roseDark font-semibold px-2.5 py-0.5 rounded-full">${escapeHtml(w.category)}</span>
+                ${w.price ? `<span class="text-xs font-medium text-taupe">${escapeHtml(w.price)}</span>` : ''}
+              </div>
+              <h4 class="font-serif text-xl font-semibold text-taupe mt-2">${escapeHtml(w.name)}</h4>
+              ${w.note ? `<p class="text-xs text-muted mt-1">${escapeHtml(w.note)}</p>` : ''}
+              ${safeUrl ? `
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-roseDark font-medium mt-2 hover:underline">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Link öffnen
+                </a>
+              ` : ''}
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-line/60">
+              <button onclick="markWishBought(${w.id})" class="text-xs font-medium text-taupe bg-cream border border-line hover:border-rose px-3 py-1.5 rounded-full transition inline-flex items-center gap-1.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-roseDark"></i> Gekauft → Closet
+              </button>
+              <button onclick="deleteWish(${w.id})" class="text-muted/60 hover:text-roseDark p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initDateAndQuote();
+      renderRoutines();
+      renderGoals();
+      renderPixelsGrid();
+      renderVisionBoard();
+      renderDiary();
+      renderDailyFlow();
+      renderRecipes();
+      updatePlayerUI();
+      renderBooks();
+      renderMovies();
+      renderWardrobe();
+      renderWishlist();
+      updateHomeWidgets();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
